@@ -130,7 +130,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 12</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 13</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
@@ -643,6 +643,17 @@ async function load(){
 }
 // Bloque le zoom à deux doigts (Safari ignore user-scalable)
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+// Bloque le zoom par double tape ; un bouton touché deux fois vite reçoit quand même ses deux appuis
+let tapT=0,tapX=0,tapY=0,moved=false;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];moved=e.touches.length>1;tapX=t.clientX;tapY=t.clientY;if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.hypot(t.clientX-tapX,t.clientY-tapY)>10)moved=true;if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{
+  if(moved){tapT=0;return}
+  const n=Date.now(),quick=n-tapT<500;tapT=n;
+  if(!quick||!e.cancelable||e.target.closest('input,select,textarea'))return;
+  e.preventDefault();const b=e.target.closest('button,summary,a,label');if(b&&!b.disabled)b.click();
+},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastLoad>6e5)load()});
 
 /* ---------- Envoi ---------- */
