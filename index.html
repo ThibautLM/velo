@@ -148,21 +148,27 @@ function showWeek(){
 }
 
 function verdict(days){
-  const t=days.find(d=>d.id===iso(new Date()))||{};
-  const past=days.filter(d=>d.id<iso(new Date()));
-  const stats=f=>{const v=past.map(d=>d[f]).filter(x=>x>0).slice(-60);if(v.length<14)return null;
-    const m=v.reduce((a,b)=>a+b,0)/v.length;return {m,sd:Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)}};
-  const bad=[],seen=[];
-  const h=stats('hrv');
-  if(h&&t.hrv){seen.push('VFC');if(t.hrv<h.m-0.75*h.sd)bad.push('VFC basse ('+t.hrv+', habituelle '+Math.round(h.m)+')')}
-  const r=stats('restingHR');
-  if(r&&t.restingHR){seen.push('FC repos');if(t.restingHR>r.m+Math.max(3,r.sd))bad.push('FC au repos élevée ('+t.restingHR+')')}
-  if(t.sleepSecs){seen.push('sommeil');if(t.sleepSecs<6*3600)bad.push('nuit courte ('+(t.sleepSecs/3600).toFixed(1)+' h)')}
-  const last=[...past,t].filter(d=>d.ctl!=null).pop();
+  const today=iso(new Date()), yest=iso(add(new Date(),-1));
+  const bad=[],seen=[],got=[];let old=false;
+  const check=(f,label,need,test)=>{
+    const v=days.filter(d=>d.id<=today&&d[f]>0), last=v.at(-1);
+    got.push(label+' : '+(last?last.id.slice(8)+'/'+last.id.slice(5,7)+' ('+v.length+' j)':'rien'));
+    if(!last||last.id<yest)return;
+    const p=v.slice(0,-1).map(d=>d[f]).slice(-60);
+    if(p.length<need)return;
+    const m=p.reduce((a,b)=>a+b,0)/(p.length||1),sd=Math.sqrt(p.reduce((a,b)=>a+(b-m)**2,0)/(p.length||1));
+    seen.push(label);if(last.id!==today)old=true;
+    const msg=test(last[f],m,sd);if(msg)bad.push(msg);
+  };
+  check('hrv','VFC',7,(x,m,sd)=>x<m-0.75*sd&&'VFC basse ('+Math.round(x)+', habituelle '+Math.round(m)+')');
+  check('restingHR','FC repos',7,(x,m,sd)=>x>m+Math.max(3,sd)&&'FC au repos élevée ('+x+')');
+  check('sleepSecs','sommeil',0,x=>x<6*3600&&'nuit courte ('+(x/3600).toFixed(1)+' h)');
+  const info='<br><small>Reçu d\'intervals.icu · '+got.join(' · ')+'</small>';
+  const last=days.filter(d=>d.id<=today&&d.ctl!=null).at(-1);
+  if(!seen.length) return {s:null,title:'⚪ Pas assez de données',why:'Ni aujourd\'hui ni hier exploitables.'+info};
   if(last){seen.push('charge');const f=last.ctl-last.atl;if(f<-25)bad.push('grosse fatigue (forme '+Math.round(f)+')')}
-  if(!seen.some(s=>s!=='charge')) return {s:null,title:'⚪ Données du jour manquantes',why:'Synchronise ta montre puis rouvre l\'appli.'};
   const s=bad.length>=2?'red':bad.length?'orange':'green';
-  return {s,title:{green:'🟢 Tu peux y aller',orange:'🟠 Reste en endurance',red:'🔴 Repos'}[s],why:(bad.join(', ')||'Aucun signal d\'alerte')+'. Vérifié : '+seen.join(', ')+'.'};
+  return {s,title:{green:'🟢 Tu peux y aller',orange:'🟠 Reste en endurance',red:'🔴 Repos'}[s],why:(bad.join(', ')||'Aucun signal d\'alerte')+'. Vérifié : '+seen.join(', ')+'.'+(old?' Avec des mesures d\'hier.':'')+info};
 }
 function chart(days){
   const v=days.filter(d=>d.ctl!=null);
