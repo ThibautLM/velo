@@ -29,6 +29,7 @@ button,input,select,textarea{font:inherit;padding:12px;border-radius:12px;border
 .primary{background:var(--accent);border:0;color:#06192a;font-weight:700}
 .navw{display:flex;align-items:center;gap:8px}.navw button{width:52px;flex-shrink:0}.navw div{flex:1;text-align:center}
 small{color:var(--mut)}svg{width:100%;height:110px;display:block;margin:8px 0}.spark svg{height:44px}svg.prof{height:52px}
+.chk{display:flex;align-items:center;gap:12px;min-height:46px}.chk input{width:24px;height:24px;min-height:0;margin:0;flex-shrink:0;accent-color:var(--accent)}
 .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.rpe button{margin:0;padding:8px 0;min-height:44px;font-weight:600}.rpe button.sel{color:#15171f;border-color:transparent}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--accent)}
 .warn{color:var(--gold)}.miss{color:var(--red)}
@@ -129,15 +130,27 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </div>
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
+<div class="card" id="natc" hidden><b>Appli iPhone</b>
+<label class="chk"><input id="nlock" type="checkbox">Verrouiller avec Face ID</label>
+<label class="chk"><input id="nnotif" type="checkbox">Notification de la séance le matin</label>
+<label>Heure<input id="ntime" type="time"></label>
+<small id="nexp"></small></div>
+<div class="card"><b>Sauvegarde</b><br><small>Pour passer sur un autre téléphone ou dans l'appli iPhone. Contient FTP, disponibilités, courses, ressentis et séances changées, jamais la clé. Les séances de Claude ne sont pas incluses.</small>
+<button id="bkp">Copier ma sauvegarde</button>
+<label>Restaurer<textarea id="rst" rows="2" placeholder="Colle ta sauvegarde ici"></textarea></label>
+<button id="rstb">Restaurer</button><div id="rstm"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 13</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 14</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
 <script>
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+// Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
+const NAT=window.__velo&&window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.velo?window.__velo:null;
+const nat=m=>{if(NAT)webkit.messageHandlers.velo.postMessage(m)};
+const store={get(k){if(NAT&&k==='key')return NAT.key;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(NAT&&k==='key'){NAT.key=v;nat({t:'key',v});return}try{localStorage.setItem(k,v)}catch(e){}},del(k){if(NAT&&k==='key'){NAT.key='';nat({t:'key',v:''});return}try{localStorage.removeItem(k)}catch(e){}}};
 const json=(k,d)=>{try{return JSON.parse(store.get(k))||d}catch(e){return d}};
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const D=s=>new Date(s+'T12:00');
@@ -512,6 +525,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.datase
 
 /* ---------- Saison ---------- */
 function showSeason(){
+  natPlan();
   const t=now(),R=allRaces(),nx=R.filter(r=>r.d>=t),goal=nx.find(r=>r.p==='A')||nx[0];
   const weeks=clamp(goal?Math.ceil(gap(baseMon(),goal.d)/7)+2:12,8,40),W0=[...Array(weeks)].map((_,i)=>addI(baseMon(),i*7));
   const gen=W0.map(m=>genWeek(m)),L=gen.map(w=>w.reduce((a,s)=>a+s.load,0)),mx=Math.max(1,...L);
@@ -691,8 +705,10 @@ function prompt4(){
   '\n\nSemaine actuelle (intensités en % de FTP, durées en minutes) :\n'+JSON.stringify({seances:wk})+
   '\n\nExplique tes choix en 3 phrases maximum, puis termine par un seul bloc de code JSON au même format {"seances":[...]}, avec uniquement les jours modifiés, entre '+(mon<now()?now():mon)+' et '+addI(mon,6)+'. Un jour de repos s\'écrit {"date":"AAAA-MM-JJ","repos":true}. Une étape s\'écrit {"min":15,"de":55,"a":70} ("a" est facultatif) et une répétition {"fois":3,"etapes":[...]}, sans répétition imbriquée.';
 }
-$('copyq').onclick=async()=>{const t=prompt4();let ok=true;
+async function copyTxt(t){let ok=true;
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  return ok}
+$('copyq').onclick=async()=>{const ok=await copyTxt(prompt4());
   $('copyq').textContent=ok?'✓ Copié, colle-le dans Claude':'Copie impossible';setTimeout(()=>$('copyq').textContent='1. Copier ma demande',4000)};
 // La réponse collée est vérifiée champ par champ avant d'être proposée
 function parseAns(txt){
@@ -725,6 +741,37 @@ $('readans').onclick=()=>{
   $('prop').innerHTML='<p><b>Proposition</b></p>'+p.map(q=>{const o=old.find(s=>s.date===q.d),c=q.v==='repos'?null:custom(q.v);return '<div style="margin-top:14px"><div class="lab">'+long(q.d)+'</div><b>'+(c?esc(c.name):'Repos')+'</b><br><small>'+(c?hm(c.min*60)+' · charge '+c.load+' · ':'')+'avant : '+esc(o&&!o.rest?o.name:'Repos')+'</small>'+(c?prof(c.parts)+human(c.parts):'')+'</div>'}).join('')+
     row('Charge de la semaine',b+' → '+a)+(a>b*1.3&&a-b>60?'<p class="warn">Attention : la charge augmente de plus de 30 %.</p>':'')+'<button id="applyp" class="primary">Appliquer</button>';
   $('applyp').onclick=()=>{p.forEach(q=>ov[q.d]=q.v);store.set('ov',JSON.stringify(ov));$('ans').value='';$('ask').value='';showWeek();showSeason();$('prop').innerHTML='<p>✓ Semaine modifiée. Touche « Envoyer cette semaine » pour la mettre à jour sur Garmin.</p>'};
+};
+
+/* ---------- Appli iPhone et sauvegarde ---------- */
+function natPlan(){
+  if(!NAT)return;const t=now(),it=[];
+  for(let i=0;i<3;i++)genWeek(addI(baseMon(),i*7)).forEach(s=>{if(s.date>=t&&!s.rest&&it.length<30)it.push({date:s.date,title:s.race?'🏁 '+s.name:s.name,body:s.race?'Bonne course !':hm(s.min*60)+' prévues. Ouvre l\'appli pour voir ton score du jour.'})});
+  nat({t:'plan',items:it});
+}
+if(NAT){
+  $('natc').hidden=false;$('nlock').checked=!!NAT.lock;$('nnotif').checked=!!NAT.notif;
+  $('ntime').value=String(Math.floor(NAT.minutes/60)).padStart(2,'0')+':'+String(NAT.minutes%60).padStart(2,'0');
+  $('nexp').textContent=NAT.expires?'Appli valable jusqu\'au '+new Date(NAT.expires).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Renouvelle-la avant dans AltStore.':'';
+  const sendN=()=>{const [h,m]=($('ntime').value||'07:00').split(':').map(Number);nat({t:'notif',v:$('nnotif').checked,minutes:h*60+m})};
+  $('nlock').onchange=()=>nat({t:'lock',v:$('nlock').checked});$('nnotif').onchange=sendN;$('ntime').onchange=()=>{if($('nnotif').checked)sendN()};
+  window.veloNative=(k,v)=>{
+    if(k==='lock')$('nlock').checked=v;
+    if(k==='notif'){if($('nnotif').checked&&!v)$('nexp').textContent='Autorise les notifications dans Réglages iPhone > Rest or Train.';$('nnotif').checked=v}
+    if(k==='key'&&!v)$('sync').textContent='La clé n\'a pas pu être enregistrée dans le trousseau.'};
+}
+$('bkp').onclick=async()=>{const o={};Object.entries(ov).forEach(([d,v])=>{if(typeof v==='string')o[d]=v});
+  const ok=await copyTxt(JSON.stringify({velo:1,ftp,avail,races,ov:o,rpe:rpeL}));$('bkp').textContent=ok?'✓ Sauvegarde copiée':'Copie impossible';setTimeout(()=>$('bkp').textContent='Copier ma sauvegarde',4000)};
+$('rstb').onclick=()=>{
+  try{
+    const j=JSON.parse($('rst').value.trim()),day=d=>/^\d{4}-\d\d-\d\d$/.test(d),n=(v,a,b)=>clamp(Math.round(+v)||0,a,b);
+    if(!j||j.velo!==1||!Array.isArray(j.avail)||j.avail.length!==7||!Array.isArray(j.races))throw 0;
+    const R=j.races.filter(x=>x&&day(x.d)).slice(0,60).map(x=>({n:String(x.n||'Course').slice(0,80),d:x.d,p:['A','B','C'].includes(x.p)?x.p:'A',km:n(x.km,0,2000),up:n(x.up,0,40000)}));
+    const O={},P={};Object.entries(j.ov||{}).forEach(([d,v])=>{if(day(d)&&(v==='repos'||Object.hasOwn(LIB,v)))O[d]=v});
+    Object.entries(j.rpe||{}).slice(0,120).forEach(([k,x])=>{if(/^\w{1,30}$/.test(k)&&x&&day(x.d)&&x.v>=1&&x.v<=10)P[k]={v:n(x.v,1,10),d:x.d}});
+    if(!confirm('Remplacer les réglages et les courses de cet appareil par la sauvegarde ?'))return;
+    store.set('ftp',n(j.ftp,80,600));store.set('avail',JSON.stringify(j.avail.map(v=>n(v,0,480))));store.set('races',JSON.stringify(R));store.set('ov',JSON.stringify(O));store.set('rpe',JSON.stringify(P));location.reload();
+  }catch(e){$('rstm').innerHTML='<p class="warn">Sauvegarde illisible. Recopie-la en entier.</p>'}
 };
 
 /* ---------- Réglages ---------- */
