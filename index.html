@@ -13,7 +13,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Vélo</title>
 <style>
-:root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#9aa0b0;--mint:#8bc9b8;--gold:#d3b574;--blue:#7c96e6;--red:#e58a86}
+:root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#9aa0b0;--accent:#4db8ff;--gold:#d3b574;--blue:#a98bf5;--red:#e58a86}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#e3e5ec;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 90px)}
@@ -23,21 +23,21 @@ h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:24px 4px 8px;color:
 .lab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .val{font-size:26px;font-weight:700}.big{font-size:22px;font-weight:700;margin-bottom:4px}
 .row{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.row span:first-child{color:var(--mut)}.row b{text-align:right;flex-shrink:0}
-.bar{height:8px;border-radius:5px;background:#383c46;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.bar{height:8px;border-radius:5px;background:#383c46;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .top{display:flex;align-items:center;gap:16px}.ring{width:96px;height:96px;flex-shrink:0;margin:0}
 button,input,select{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#101218;color:inherit;width:100%;margin:5px 0;min-height:46px}
-.primary{background:var(--mint);border:0;color:#10231e;font-weight:700}
+.primary{background:var(--accent);border:0;color:#06192a;font-weight:700}
 .navw{display:flex;align-items:center;gap:8px}.navw button{width:52px;flex-shrink:0}.navw div{flex:1;text-align:center}
 small{color:var(--mut)}svg{width:100%;height:110px;display:block;margin:8px 0}.spark svg{height:44px}svg.prof{height:52px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mint)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--accent)}
 .warn{color:var(--gold)}.miss{color:var(--red)}
 ul{margin:0;padding-left:18px}li{margin:8px 0}
-summary{cursor:pointer;color:var(--mint);padding:10px 0 2px;min-height:40px}
+summary{cursor:pointer;color:var(--accent);padding:10px 0 2px;min-height:40px}
 details.act{border-top:1px solid var(--line);padding:4px 0}details.act:first-child{border:0}
 details.act summary{color:inherit;list-style:none;display:flex;justify-content:space-between;gap:10px}details.act summary b{flex-shrink:0}
-a{color:var(--mint)}
+a{color:var(--accent)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1c1e26;border-top:1px solid var(--line);padding:4px 4px calc(env(safe-area-inset-bottom) + 4px)}
-nav button{border:0;background:none;color:var(--mut);padding:10px 0;font-size:13px}nav button.on{color:var(--mint);font-weight:700}
+nav button{border:0;background:none;color:var(--mut);padding:10px 0;font-size:13px}nav button.on{color:var(--accent);font-weight:700}
 section{display:none}section.on{display:block}
 /* Écran large : paysage 16:9, tablette, ordinateur */
 @media (min-width:640px){
@@ -54,7 +54,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </head>
 <body>
 <section id="p0" class="on">
-<h1>Roule ou repos ?</h1>
+<h1>Rest or Train ?</h1>
 <div class="cols"><div>
 <div id="today" class="card">Ajoute ta clé dans l'onglet Réglages.</div>
 <div id="session"></div>
@@ -118,7 +118,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 8</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 9</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
@@ -142,9 +142,9 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mean=v=>v.reduce((a,b)=>a+b,0)/(v.length||1);
 const sdev=v=>{const m=mean(v);return Math.sqrt(mean(v.map(x=>(x-m)**2)))};
 const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
-const bar=(pc,c)=>'<div class="bar"><i style="width:'+clamp(pc,0,100)+'%;background:'+(c||'var(--mint)')+'"></i></div>';
+const bar=(pc,c)=>'<div class="bar"><i style="width:'+clamp(pc,0,100)+'%;background:'+(c||'var(--accent)')+'"></i></div>';
 const isBike=a=>/Ride|Cycling/.test(a.type||'');
-const MINT='#8bc9b8',GOLD='#d3b574',BLUE='#7c96e6',RED='#e58a86';
+const ACC='#4db8ff',GOLD='#d3b574',BLUE='#a98bf5',RED='#e58a86',GO='#5ecb7f';
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 
 let key=store.get('key')||'', ftp=+store.get('ftp')||200;
@@ -168,11 +168,11 @@ function lines(series,marks=[],band){
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]).concat(band||[]);
   const x0=Math.min(...xs),x1=Math.max(...xs),pad=(Math.max(...ys)-Math.min(...ys))*.08||1,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
   const X=x=>((x-x0)/(x1-x0||1)*300).toFixed(1),Y=y=>(100-(y-y0)/(y1-y0)*100).toFixed(1);
-  return '<svg viewBox="0 0 300 100" preserveAspectRatio="none">'+(band?'<rect x="0" width="300" y="'+Y(band[1])+'" height="'+(Y(band[0])-Y(band[1]))+'" fill="#8bc9b833"/>':'')+
+  return '<svg viewBox="0 0 300 100" preserveAspectRatio="none">'+(band?'<rect x="0" width="300" y="'+Y(band[1])+'" height="'+(Y(band[0])-Y(band[1]))+'" fill="#4db8ff33"/>':'')+
     marks.map(m=>'<line x1="'+X(m[0])+'" x2="'+X(m[0])+'" y1="0" y2="100" stroke="'+m[1]+'" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>').join('')+
     series.map(s=>'<polyline fill="none" stroke="'+s.c+'" stroke-width="2"'+(s.dash?' stroke-dasharray="5 4"':'')+' vector-effect="non-scaling-stroke" points="'+s.v.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'"/>').join('')+'</svg>';
 }
-const spark=v=>v.length<2?'':'<div class="spark">'+lines([{v:v.map((y,i)=>[i,y]),c:MINT}])+'</div>';
+const spark=v=>v.length<2?'':'<div class="spark">'+lines([{v:v.map((y,i)=>[i,y]),c:ACC}])+'</div>';
 const ring=(n,c)=>'<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Score '+n+' sur 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#383c46" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="'+c+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(n*2.639)+' 264" transform="rotate(-90 50 50)"/><text x="50" y="60" text-anchor="middle" font-size="30" font-weight="700" fill="#e3e5ec">'+n+'</text></svg>';
 
 /* ---------- Bibliothèque de séances ---------- */
@@ -221,7 +221,7 @@ const human=parts=>{const one=s=>(s.m<1?Math.round(s.m*60)+' s':s.m+' min')+' à
     // regroupe les motifs répétés (over-under, 30/30)
     if(a.length>4){const k=(a.length-1)/2;out.push(k+' fois : '+one(a[0])+', puis '+one(a[1]),'puis '+one(a.at(-1)))}else out.push(...a.map(one));
     return '<li><b>'+x.n+' séries</b><br>'+out.join('<br>')+'</li>'}).join('')+'</ul>'};
-const zc=p=>p<=55?'#5b6173':p<=75?MINT:p<=90?GOLD:p<=105?'#e0995e':RED;
+const zc=p=>p<=55?'#5b6173':p<=75?ACC:p<=90?GOLD:p<=105?'#e0995e':RED;
 function prof(parts){const f=flat(parts),t=dur(parts);let x=0;
   return '<svg class="prof" viewBox="0 0 300 50" preserveAspectRatio="none">'+f.map(s=>{const p=(s.p+(s.q||s.p))/2,w=s.m/t*300,h=p/125*50,r='<rect x="'+x.toFixed(1)+'" y="'+(50-h).toFixed(1)+'" width="'+Math.max(.5,w-.6).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+zc(p)+'"/>';x+=w;return r}).join('')+'</svg>'}
 
@@ -237,7 +237,7 @@ function phase(mon){
   if(n===1)return {k:'affut',t:'Affûtage',f:.65,idx,c:BLUE};
   if(easy)return {k:'leger',t:'Semaine allégée',f:.65,idx,c:'#9aa0b0'};
   if(n<=5)return {k:'spec',t:'Spécifique course',f:1,idx,c:GOLD};
-  if(idx<4)return {k:'base',t:'Base',f:1,idx,c:MINT};
+  if(idx<4)return {k:'base',t:'Base',f:1,idx,c:ACC};
   return {k:'dev',t:'Développement FTP',f:1,idx,c:'#e0995e'};
 }
 function hardDays(ld){
@@ -320,9 +320,9 @@ function readiness(days){
 function showToday(){
   const st=state;
   if(!st||!st.s){$('today').innerHTML='<div class="big">⚪ Pas assez de données</div>Ni aujourd\'hui ni hier exploitables.<br><small>'+(st?st.info:'')+'</small>';return}
-  const T={green:['Tu peux y aller',MINT],orange:['Reste en endurance',GOLD],red:['Repos',RED]}[st.s];
+  const T={green:['Tu peux y aller',GO],orange:['Reste en endurance',GOLD],red:['Repos',RED]}[st.s];
   $('today').innerHTML='<div class="top">'+ring(st.score,T[1])+'<div><div class="big" style="color:'+T[1]+'">'+T[0]+'</div>'+(st.bad.length?'À surveiller : '+st.bad.join(', ')+'.':st.s==='green'?'Aucun signal d\'alerte.':'Score moyen, sans alerte précise.')+(st.old?' <small>Certaines mesures datent d\'hier.</small>':'')+'</div></div>'+
-    '<details><summary>D\'où vient ce score ?</summary>'+st.f.map(x=>row(x[0],esc(x[3]))+bar(x[1],x[1]>=65?MINT:x[1]>=45?GOLD:RED)).join('')+'<p><small>'+st.info+'</small></p></details>';
+    '<details><summary>D\'où vient ce score ?</summary>'+st.f.map(x=>row(x[0],esc(x[3]))+bar(x[1],x[1]>=65?GO:x[1]>=45?GOLD:RED)).join('')+'<p><small>'+st.info+'</small></p></details>';
 }
 
 /* ---------- Cartes de séance ---------- */
@@ -363,8 +363,8 @@ function showSeason(){
     const ec=Math.exp(-1/42),ea=Math.exp(-1/7);
     for(let i=1;i<=end;i++){const d=addI(t,i);fut[d]={c,a};const l=byDay[d]||0;c=c*ec+l*(1-ec);a=a*ea+l*(1-ea);C.push([i,c]);A.push([i,a])}
     const now0=hist.at(-1).ctl,pk=Math.max(...C.map(x=>x[1]));
-    $('proj').innerHTML=lines([{v:hist.map(d=>[gap(t,d.id),d.ctl]),c:MINT},{v:C,c:MINT,dash:1},{v:A,c:GOLD,dash:1}],[[0,'#9aa0b0'],...nx.filter(r=>gap(t,r.d)<=end).map(r=>[gap(t,r.d),RED])])+
-      '<small>Vert : forme · Doré : fatigue prévue · Rouge : courses</small>'+row('Forme aujourd\'hui',Math.round(now0))+row('Maximum prévu',Math.round(pk))+'<small>Estimation : compte seulement les séances vélo du plan.</small>';
+    $('proj').innerHTML=lines([{v:hist.map(d=>[gap(t,d.id),d.ctl]),c:ACC},{v:C,c:ACC,dash:1},{v:A,c:GOLD,dash:1}],[[0,'#9aa0b0'],...nx.filter(r=>gap(t,r.d)<=end).map(r=>[gap(t,r.d),RED])])+
+      '<small>Bleu : forme · Doré : fatigue prévue · Rouge : courses</small>'+row('Forme aujourd\'hui',Math.round(now0))+row('Maximum prévu',Math.round(pk))+'<small>Estimation : compte seulement les séances vélo du plan.</small>';
   }
   $('next').innerHTML=goal?(()=>{const e=estimate(goal),f=fut[goal.d];return '<div class="card"><div class="lab">'+(goal.p==='A'?'Prochain objectif':'Prochaine course')+'</div><div class="val">'+(gap(t,goal.d)?'J-'+gap(t,goal.d):'Aujourd\'hui')+'</div>'+esc(goal.n)+' · '+long(goal.d,1)+
     (f?row('Forme prévue',Math.round(f.c))+row('Fraîcheur prévue',(f.c-f.a>0?'+':'')+Math.round(f.c-f.a)):'')+
@@ -410,16 +410,16 @@ function showDay(){
 function showStats(){
   const {days,acts}=data,t=now(),B=acts.filter(isBike),x=d=>gap(t,d);
   const c=days.filter(d=>d.ctl!=null&&d.id<=t&&d.id>=addI(t,-90));
-  if(c.length>1)$('chart').innerHTML=lines([{v:c.map(d=>[x(d.id),d.ctl]),c:MINT},{v:c.map(d=>[x(d.id),d.atl]),c:GOLD}])+'<small>Vert : forme ('+Math.round(c.at(-1).ctl)+') · Doré : fatigue ('+Math.round(c.at(-1).atl)+')</small>';
+  if(c.length>1)$('chart').innerHTML=lines([{v:c.map(d=>[x(d.id),d.ctl]),c:ACC},{v:c.map(d=>[x(d.id),d.atl]),c:GOLD}])+'<small>Bleu : forme ('+Math.round(c.at(-1).ctl)+') · Doré : fatigue ('+Math.round(c.at(-1).atl)+')</small>';
   // FTP
   const e=days.map(d=>{const s=(d.sportInfo||[]).find(i=>i.type==='Ride');return s&&s.eftp>0?[x(d.id),s.eftp]:null}).filter(Boolean),p=p20(),kg=(days.filter(d=>d.weight>0).at(-1)||{}).weight;
   const sug=p?Math.round(p*.95):0;
-  $('ftpc').innerHTML='<div class="val">'+ftp+' W</div>'+(kg?fr(ftp/kg,2)+' W/kg':'')+(e.length>1?lines([{v:e,c:MINT}])+'<small>FTP estimée par intervals.icu : '+Math.round(e.at(-1)[1])+' W</small>':'')+(sug?row('95 % de tes 20 min (42 j)',sug+' W'):'')+(sug>ftp*1.01?'<button id="useftp" class="primary">Passer ma FTP à '+sug+' W</button>':'');
+  $('ftpc').innerHTML='<div class="val">'+ftp+' W</div>'+(kg?fr(ftp/kg,2)+' W/kg':'')+(e.length>1?lines([{v:e,c:ACC}])+'<small>FTP estimée par intervals.icu : '+Math.round(e.at(-1)[1])+' W</small>':'')+(sug?row('95 % de tes 20 min (42 j)',sug+' W'):'')+(sug>ftp*1.01?'<button id="useftp" class="primary">Passer ma FTP à '+sug+' W</button>':'');
   if($('useftp'))$('useftp').onclick=()=>{ftp=sug;store.set('ftp',ftp);$('ftp').value=ftp;render()};
   // Zones
   const z=zoneTot(acts);
   if(z.all){const ln=(l,v,co)=>row(l,hm(v)+' · '+Math.round(v/z.all*100)+' %')+bar(v/z.all*100,co);
-    $('zones').innerHTML=ln('Facile (Z1-Z2)',z.Z1+z.Z2,MINT)+ln('Tempo et seuil (Z3-Z4)',z.Z3+z.Z4,GOLD)+ln('Intense (Z5 et +)',z.Z5+z.Z6+z.Z7,RED)+'<details><summary>Détail par zone</summary>'+[1,2,3,4,5,6,7].map(i=>ln('Z'+i,z['Z'+i],MINT)).join('')+'</details>'}
+    $('zones').innerHTML=ln('Facile (Z1-Z2)',z.Z1+z.Z2,ACC)+ln('Tempo et seuil (Z3-Z4)',z.Z3+z.Z4,GOLD)+ln('Intense (Z5 et +)',z.Z5+z.Z6+z.Z7,RED)+'<details><summary>Détail par zone</summary>'+[1,2,3,4,5,6,7].map(i=>ln('Z'+i,z['Z'+i],ACC)).join('')+'</details>'}
   else $('zones').textContent='Pas de données de puissance sur 28 jours.';
   // Efficacité
   const ef=B.filter(a=>a.icu_weighted_avg_watts>0&&a.average_heartrate>0&&a.moving_time>=2700&&a.icu_weighted_avg_watts<ftp*.8).map(a=>[x(a.start_date_local.slice(0,10)),a.icu_weighted_avg_watts/a.average_heartrate]).sort((a,b)=>a[0]-b[0]);
@@ -427,16 +427,16 @@ function showStats(){
   // Semaines
   const mon=mondayOf(t),ws=(f,l)=>[...Array(12)].map((_,i)=>{const a=addI(mon,(i-11)*7),b=addI(a,7);return l.filter(q=>{const d=q.start_date_local.slice(0,10);return d>=a&&d<b}).reduce((s,q)=>s+(q[f]||0),0)});
   const ld=ws('icu_training_load',acts),tm=ws('moving_time',B),lb=['il y a 11 sem.','cette semaine'];
-  $('load').innerHTML=row('Charge, tous sports',Math.round(ld[11])+' · moy. '+Math.round(mean(ld.slice(7,11))))+bars(ld,GOLD,lb)+row('Heures de vélo',hm(tm[11])+' · moy. '+hm(mean(tm.slice(7,11))))+bars(tm,MINT,lb)+'<small>Moyenne des 4 semaines précédentes</small>';
+  $('load').innerHTML=row('Charge, tous sports',Math.round(ld[11])+' · moy. '+Math.round(mean(ld.slice(7,11))))+bars(ld,GOLD,lb)+row('Heures de vélo',hm(tm[11])+' · moy. '+hm(mean(tm.slice(7,11))))+bars(tm,ACC,lb)+'<small>Moyenne des 4 semaines précédentes</small>';
   // Mois
   const ms=[...Array(12)].map((_,i)=>{const d=new Date(+t.slice(0,4),+t.slice(5,7)-12+i,1,12);return iso(d).slice(0,7)}),mk=f=>ms.map(m=>B.filter(a=>a.start_date_local.startsWith(m)).reduce((s,a)=>s+(a[f]||0),0)),km=mk('distance').map(v=>v/1000),up=mk('total_elevation_gain'),ml=[ms[0].slice(5)+'/'+ms[0].slice(0,4),ms[11].slice(5)+'/'+ms[11].slice(0,4)];
   const sp=n=>Math.round(n).toLocaleString('fr-FR'),sum=v=>v.reduce((a,b)=>a+b,0);
-  $('months').innerHTML=row('Distance, 12 mois',sp(sum(km))+' km')+bars(km,MINT,ml)+row('Dénivelé, 12 mois',sp(sum(up))+' m')+bars(up,BLUE,ml);
+  $('months').innerHTML=row('Distance, 12 mois',sp(sum(km))+' km')+bars(km,ACC,ml)+row('Dénivelé, 12 mois',sp(sum(up))+' m')+bars(up,BLUE,ml);
   const best=(f,l,fm)=>{const a=B.filter(q=>q[f]>0).sort((m,n)=>n[f]-m[f])[0];return a?row(l+'<br><small>'+esc(a.name||'Sortie')+' · '+dm(a.start_date_local)+'</small>',fm(a[f])):''};
   $('recs').innerHTML=best('distance','Plus longue',v=>fr(v/1000)+' km')+best('moving_time','Plus de temps',hm)+best('total_elevation_gain','Plus de D+',v=>sp(v)+' m')+best('icu_training_load','Plus grosse charge',v=>Math.round(v))||'Pas encore de sortie vélo.';
   // VFC, sommeil
   const hv=days.filter(d=>d.hrv>0&&d.id>addI(t,-30)),h60=days.filter(d=>d.hrv>0&&d.id>addI(t,-60)).map(d=>d.hrv);
-  if(hv.length>1){const m=mean(h60),s=sdev(h60);$('hrv').innerHTML=lines([{v:hv.map(d=>[x(d.id),d.hrv]),c:MINT}],[],[m-.75*s,m+.75*s])+'<small>Bande : ta zone habituelle ('+Math.round(m-.75*s)+' à '+Math.round(m+.75*s)+' ms)</small>'}
+  if(hv.length>1){const m=mean(h60),s=sdev(h60);$('hrv').innerHTML=lines([{v:hv.map(d=>[x(d.id),d.hrv]),c:ACC}],[],[m-.75*s,m+.75*s])+'<small>Bande : ta zone habituelle ('+Math.round(m-.75*s)+' à '+Math.round(m+.75*s)+' ms)</small>'}
   const sl=[...Array(30)].map((_,i)=>{const d=days.find(q=>q.id===addI(t,i-29));return d&&d.sleepSecs>0?d.sleepSecs/3600:0}),sn=sl.filter(Boolean);
   if(sn.length)$('sleep').innerHTML=bars(sl,i=>sl[i]<6?RED:sl[i]<7?GOLD:BLUE,['il y a 30 j','cette nuit'])+'<small>Moyenne '+hm(mean(sn)*3600)+' · doré sous 7 h, rouge sous 6 h</small>';
 }
@@ -445,7 +445,7 @@ function showCurve(err){
   const kg=(data.days.filter(d=>d.weight>0).at(-1)||{}).weight,{c,y}=curves;
   if(!c.size&&!y.size){$('curve').textContent='Pas encore de courbe de puissance.';return}
   const pts=m=>[...m].filter(p=>p[0]>=5&&p[0]<=14400&&p[1]>0).sort((a,b)=>a[0]-b[0]).map(p=>[Math.log(p[0]),p[1]]);
-  $('curve').innerHTML=lines([{v:pts(y),c:BLUE},{v:pts(c),c:MINT}])+'<div class="row" style="margin-top:0"><small>efforts courts</small><small>efforts longs</small></div><small>Vert : 42 derniers jours · Bleu : 1 an</small>'+
+  $('curve').innerHTML=lines([{v:pts(y),c:BLUE},{v:pts(c),c:ACC}])+'<div class="row" style="margin-top:0"><small>efforts courts</small><small>efforts longs</small></div><small>Bleu : 42 derniers jours · Violet : 1 an</small>'+
     [[5,'5 s'],[60,'1 min'],[300,'5 min'],[1200,'20 min'],[3600,'1 h']].map(([s,l])=>{const a=c.get(s)||0,b=y.get(s)||0;return a||b?row(l+(b?'<br><small>record 1 an '+Math.round(b)+' W</small>':''),a?Math.round(a)+' W'+(kg?' · '+fr(a/kg,1)+' W/kg':''):'—')+bar(b?a/b*100:0):''}).join('')+'<p><small>Barres : niveau actuel par rapport à ton record</small></p>';
 }
 async function loadCurves(){
