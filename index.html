@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-title" content="Vélo">
 <meta name="theme-color" content="#15171f">
 <link rel="apple-touch-icon" href="icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://intervals.icu; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
 <title>Vélo</title>
 <style>
 :root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#9aa0b0;--mint:#8bc9b8;--gold:#d3b574;--blue:#7c96e6;--red:#e58a86}
@@ -115,7 +118,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Effacer la copie des données</button><small>Version 7</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 8</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
@@ -144,7 +147,7 @@ const isBike=a=>/Ride|Cycling/.test(a.type||'');
 const MINT='#8bc9b8',GOLD='#d3b574',BLUE='#7c96e6',RED='#e58a86';
 const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 
-let key=store.get('key')||'', ftp=+store.get('ftp')||293;
+let key=store.get('key')||'', ftp=+store.get('ftp')||200;
 let avail=json('avail',[0,75,75,75,0,180,60]), races=json('races',[]), ov=json('ov',{});
 let data=json('cache',null), remoteRaces=[], curves=null, state=null, weekOff=0;
 
@@ -503,8 +506,8 @@ $('send').onclick=async()=>{
 
 /* ---------- Réglages ---------- */
 $('avail').innerHTML=DAYS.map((d,i)=>'<label>'+d+'<input id="av'+i+'" type="number" inputmode="numeric" min="0" max="480" value="'+(+avail[i]||0)+'"></label>').join('');
-$('save').onclick=()=>{const k=$('key').value.trim();if(k!==key){data=null;curves=null;store.del('cache')}key=k;ftp=clamp(+$('ftp').value||293,80,600);avail=DAYS.map((_,i)=>clamp(Math.round(+$('av'+i).value||0),0,480));store.set('key',key);store.set('ftp',ftp);store.set('avail',JSON.stringify(avail));document.querySelector('nav button').click();load()};
-$('wipe').onclick=()=>{store.del('cache');$('wipe').textContent='Copie effacée'};
+$('save').onclick=()=>{const k=$('key').value.trim();if(k!==key){data=null;curves=null;store.del('cache')}key=k;ftp=clamp(+$('ftp').value||200,80,600);avail=DAYS.map((_,i)=>clamp(Math.round(+$('av'+i).value||0),0,480));store.set('key',key);store.set('ftp',ftp);store.set('avail',JSON.stringify(avail));document.querySelector('nav button').click();load()};
+$('wipe').onclick=()=>{if(!confirm('Effacer la clé, les courses, les réglages et les données de cet appareil ?'))return;['key','ftp','avail','races','ov','sent','cache'].forEach(store.del);location.reload()};
 document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0)});
 $('key').value=key;$('ftp').value=ftp;load();
 </script>
