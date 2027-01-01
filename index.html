@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vélo">
@@ -14,8 +14,8 @@
 <title>Vélo</title>
 <style>
 :root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#9aa0b0;--accent:#4db8ff;--gold:#d3b574;--blue:#a98bf5;--red:#e58a86}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;touch-action:inherit}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#e3e5ec;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 90px)}
 h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:24px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
@@ -128,7 +128,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 10</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 11</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
@@ -491,6 +491,8 @@ async function load(){
   }catch(e){const m='Erreur : '+e.message;$('sync').textContent=m+(data?' · données précédentes affichées':'');if(!data)$('today').textContent=m}
   busy=false;
 }
+// Bloque le zoom à deux doigts (Safari ignore user-scalable)
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastLoad>6e5)load()});
 
 /* ---------- Envoi ---------- */
