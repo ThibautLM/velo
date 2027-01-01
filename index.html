@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roule ?">
+<title>Roule ?</title>
+<style>
+:root{color-scheme:light dark;--card:#8881}
+body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px}
+h1{font-size:22px}h2{font-size:18px;margin-top:28px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.big{font-size:28px;font-weight:700}
+button,input{font:inherit;padding:11px;border-radius:10px;border:1px solid #8886;width:100%;box-sizing:border-box;margin:5px 0}
+button{background:#0a7aff;color:#fff;border:0}
+small{opacity:.7}svg{width:100%;height:150px}
+</style>
+</head>
+<body>
+<h1>Roule ou repos ?</h1>
+<div id="today" class="card">Ajoute ta clé dans les réglages ci-dessous.</div>
+<h2>Ma semaine</h2>
+<div id="week"></div>
+<button id="send">Envoyer la semaine vers intervals.icu</button>
+<div id="msg"></div>
+<h2>Forme et fatigue (90 jours)</h2>
+<div id="chart" class="card"></div>
+<details class="card"><summary>Réglages</summary>
+<label>Clé API intervals.icu<input id="key" type="password" autocomplete="off"></label>
+<label>FTP (W)<input id="ftp" type="number" inputmode="numeric"></label>
+<button id="save">Enregistrer</button>
+<small>La clé reste sur cet appareil et n'est envoyée qu'à intervals.icu.</small>
+</details>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let key=store.get('key')||'', ftp=+store.get('ftp')||293, status=null;
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+
+async function api(path,opt={}){
+  const r=await fetch('https://intervals.icu/api/v1/athlete/0/'+path,{...opt,headers:{Authorization:'Basic '+btoa('API_KEY:'+key),'Content-Type':'application/json'}});
+  if(!r.ok) throw new Error('intervals.icu a répondu '+r.status);
+  return r.json();
+}
+
+// 3 semaines de progression puis 1 allégée, à partir du 4 janvier 2027
+const START=new Date(2027,0,4,12);
+function monday(){
+  const n=new Date();n.setHours(12,0,0,0);
+  const m=add(n,-((n.getDay()+6)%7));
+  return m<START?START:m;
+}
+const wu='Warmup\n- 15m 55-70%\n\n', cd='\n\nCooldown\n- 10m 50%';
+const iv=(n,on,p,off)=>wu+n+'x\n- '+on+'m '+p+'%\n- '+off+'m 55%'+cd;
+const endu=min=>'- '+min+'m 60-72%';
+function plan(){
+  const m=monday(), w=Math.round((m-START)/6048e5)%4;
+  const ss=[[3,12],[3,15],[4,12],[2,12]][w], th=[[4,8],[4,10],[3,15],[3,8]][w], long=[150,165,180,120][w];
+  const watts=p=>Math.round(ftp*p/100);
+  return [
+    [1,'Sweet spot '+ss[0]+' x '+ss[1]+' min',iv(ss[0],ss[1],90,5),'autour de '+watts(90)+' W',true],
+    [2,'Endurance 1 h 15',endu(75),watts(60)+' à '+watts(72)+' W'],
+    [3,'Seuil '+th[0]+' x '+th[1]+' min',iv(th[0],th[1],96,5),'autour de '+watts(96)+' W',true],
+    [5,'Sortie longue '+long+' min',endu(long),watts(60)+' à '+watts(72)+' W'],
+    [6,'Récupération 1 h','- 60m 50%','environ '+watts(50)+' W']
+  ].map(([d,name,desc,info,hard])=>({date:iso(add(m,d)),name,desc,info,hard}));
+}
+// Adapte la séance du jour à l'état de forme
+function adapted(){
+  const t=iso(new Date());
+  return plan().flatMap(s=>{
+    if(s.date!==t||!status) return [s];
+    if(status==='red') return [];
+    if(status==='orange'&&s.hard) return [{...s,name:'Endurance 1 h (au lieu de : '+s.name+')',desc:endu(60),info:'intensité reportée',hard:false}];
+    return [s];
+  });
+}
+function showWeek(){
+  $('week').innerHTML=adapted().map(s=>{
+    const d=new Date(s.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    return '<div class="card"><small>'+d+'</small><br><b>'+s.name+'</b><br>'+s.info+'</div>';
+  }).join('');
+}
+
+function verdict(days){
+  const t=days.find(d=>d.id===iso(new Date()))||{};
+  const past=days.filter(d=>d.id<iso(new Date()));
+  const stats=f=>{const v=past.map(d=>d[f]).filter(x=>x>0).slice(-60);if(v.length<14)return null;
+    const m=v.reduce((a,b)=>a+b,0)/v.length;return {m,sd:Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)}};
+  const bad=[],seen=[];
+  const h=stats('hrv');
+  if(h&&t.hrv){seen.push('VFC');if(t.hrv<h.m-0.75*h.sd)bad.push('VFC basse ('+t.hrv+', habituelle '+Math.round(h.m)+')')}
+  const r=stats('restingHR');
+  if(r&&t.restingHR){seen.push('FC repos');if(t.restingHR>r.m+Math.max(3,r.sd))bad.push('FC au repos élevée ('+t.restingHR+')')}
+  if(t.sleepSecs){seen.push('sommeil');if(t.sleepSecs<6*3600)bad.push('nuit courte ('+(t.sleepSecs/3600).toFixed(1)+' h)')}
+  const last=[...past,t].filter(d=>d.ctl!=null).pop();
+  if(last){seen.push('charge');const f=last.ctl-last.atl;if(f<-25)bad.push('grosse fatigue (forme '+Math.round(f)+')')}
+  if(!seen.some(s=>s!=='charge')) return {s:null,title:'⚪ Données du jour manquantes',why:'Synchronise ta montre puis rouvre l\'appli.'};
+  const s=bad.length>=2?'red':bad.length?'orange':'green';
+  return {s,title:{green:'🟢 Tu peux y aller',orange:'🟠 Reste en endurance',red:'🔴 Repos'}[s],why:(bad.join(', ')||'Aucun signal d\'alerte')+'. Vérifié : '+seen.join(', ')+'.'};
+}
+function chart(days){
+  const v=days.filter(d=>d.ctl!=null);
+  if(v.length<2){$('chart').textContent='Pas encore assez de données.';return}
+  const max=Math.max(1,...v.map(d=>Math.max(d.ctl,d.atl)));
+  const line=(f,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+v.map((d,i)=>(i/(v.length-1)*300).toFixed(1)+','+(145-d[f]/max*140).toFixed(1)).join(' ')+'"/>';
+  $('chart').innerHTML='<svg viewBox="0 0 300 150" preserveAspectRatio="none">'+line('ctl','#0a7aff')+line('atl','#ff375f')+'</svg><small>Bleu : forme ('+Math.round(v.at(-1).ctl)+') · Rose : fatigue ('+Math.round(v.at(-1).atl)+')</small>';
+}
+async function load(){
+  status=null;showWeek();
+  if(!key)return;
+  $('today').textContent='Chargement…';
+  try{
+    const days=await api('wellness?oldest='+iso(add(new Date(),-90))+'&newest='+iso(new Date()));
+    days.sort((a,b)=>a.id.localeCompare(b.id));
+    const v=verdict(days);status=v.s;
+    $('today').innerHTML='<div class="big">'+v.title+'</div>'+v.why;
+    chart(days);showWeek();
+  }catch(e){$('today').textContent='Erreur : '+e.message}
+}
+$('send').onclick=async()=>{
+  if(!key){$('msg').textContent='Ajoute d\'abord ta clé.';return}
+  $('send').disabled=true;
+  try{
+    const w=plan(), t=iso(new Date());
+    const have=await api('events?oldest='+w[0].date+'&newest='+w.at(-1).date);
+    const taken=new Set(have.filter(e=>e.category==='WORKOUT').map(e=>e.start_date_local.slice(0,10)));
+    const todo=adapted().filter(s=>s.date>=t&&!taken.has(s.date));
+    if(todo.length) await api('events/bulk',{method:'POST',body:JSON.stringify(todo.map(s=>({category:'WORKOUT',type:'Ride',start_date_local:s.date+'T00:00:00',name:s.name,description:s.desc})))});
+    $('msg').textContent=todo.length+' séance(s) envoyée(s). Les jours déjà occupés sont laissés tels quels.';
+  }catch(e){$('msg').textContent='Erreur : '+e.message}
+  $('send').disabled=false;
+};
+$('save').onclick=()=>{key=$('key').value.trim();ftp=+$('ftp').value||293;store.set('key',key);store.set('ftp',ftp);load()};
+$('key').value=key;$('ftp').value=ftp;load();
+</script>
+</body>
+</html>
