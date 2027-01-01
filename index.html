@@ -7,31 +7,50 @@
 <meta name="apple-mobile-web-app-title" content="Roule ?">
 <title>Roule ?</title>
 <style>
-:root{color-scheme:light dark;--card:#8881}
-body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;padding:calc(env(safe-area-inset-top) + 16px) 16px 40px}
-h1{font-size:22px}h2{font-size:18px;margin-top:28px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
-.big{font-size:28px;font-weight:700}
-button,input{font:inherit;padding:11px;border-radius:10px;border:1px solid #8886;width:100%;box-sizing:border-box;margin:5px 0}
-button{background:#0a7aff;color:#fff;border:0}
-small{opacity:.7}svg{width:100%;height:150px}
+:root{--bg:#0b0d12;--card:#161a22;--mut:#8b93a7;--blue:#4da3ff}
+body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#eef1f7;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 90px)}
+h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:22px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.val{font-size:28px;font-weight:700}.big{font-size:24px;font-weight:700;margin-bottom:4px}
+button,input{font:inherit;padding:12px;border-radius:12px;border:1px solid #333a48;background:#0f1218;color:inherit;width:100%;box-sizing:border-box;margin:5px 0}
+.primary{background:#0a7aff;border:0;color:#fff}
+small{color:var(--mut)}svg{width:100%;height:110px;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#11141bee;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{border:0;background:none;color:var(--mut)}nav button.on{color:var(--blue);font-weight:700}
+section{display:none}section.on{display:block}
 </style>
 </head>
 <body>
+<section id="p0" class="on">
 <h1>Roule ou repos ?</h1>
-<div id="today" class="card">Ajoute ta clé dans les réglages ci-dessous.</div>
-<h2>Ma semaine</h2>
+<div id="today" class="card">Ajoute ta clé dans l'onglet Réglages.</div>
+<div id="tiles" class="grid"></div>
+<h2>Dernière activité</h2><div id="last" class="card">—</div>
+</section>
+<section id="p1">
+<h1>Ma semaine</h1>
 <div id="week"></div>
-<button id="send">Envoyer la semaine vers intervals.icu</button>
+<button id="send" class="primary">Envoyer vers intervals.icu</button>
 <div id="msg"></div>
-<h2>Forme et fatigue (90 jours)</h2>
-<div id="chart" class="card"></div>
-<details class="card"><summary>Réglages</summary>
+</section>
+<section id="p2">
+<h1>Tendances</h1>
+<h2>Forme et fatigue · 90 jours</h2><div id="chart" class="card">—</div>
+<h2>VFC · 30 jours</h2><div id="hrv" class="card">—</div>
+<h2>Sommeil · 30 nuits</h2><div id="sleep" class="card">—</div>
+<h2>Charge par semaine</h2><div id="load" class="card">—</div>
+</section>
+<section id="p3">
+<h1>Réglages</h1>
+<div class="card">
 <label>Clé API intervals.icu<input id="key" type="password" autocomplete="off"></label>
 <label>FTP (W)<input id="ftp" type="number" inputmode="numeric"></label>
-<button id="save">Enregistrer</button>
+<button id="save" class="primary">Enregistrer</button>
 <small>La clé reste sur cet appareil et n'est envoyée qu'à intervals.icu.</small>
-</details>
+</div>
+</section>
+<nav><button class="on">Aujourd'hui</button><button>Semaine</button><button>Tendances</button><button>Réglages</button></nav>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -108,6 +127,41 @@ function chart(days){
   const line=(f,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+v.map((d,i)=>(i/(v.length-1)*300).toFixed(1)+','+(145-d[f]/max*140).toFixed(1)).join(' ')+'"/>';
   $('chart').innerHTML='<svg viewBox="0 0 300 150" preserveAspectRatio="none">'+line('ctl','#0a7aff')+line('atl','#ff375f')+'</svg><small>Bleu : forme ('+Math.round(v.at(-1).ctl)+') · Rose : fatigue ('+Math.round(v.at(-1).atl)+')</small>';
 }
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function bars(vals,color){
+  const max=Math.max(1,...vals),w=300/vals.length;
+  return '<svg viewBox="0 0 300 110" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect x="'+(i*w+1)+'" y="'+(110-v/max*105)+'" width="'+Math.max(1,w-2)+'" height="'+(v/max*105)+'" rx="2" fill="'+color+'"/>').join('')+'</svg>';
+}
+function dashboard(days,acts){
+  const last=f=>[...days].reverse().find(d=>d[f]!=null&&(d[f]>0||f==='ctl'));
+  const tile=(label,v,sub)=>'<div class="card"><small>'+label+'</small><div class="val">'+v+'</div><small>'+sub+'</small></div>';
+  const avg=f=>{const v=days.slice(-31,-1).map(d=>d[f]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
+  const h=last('hrv'),r=last('restingHR'),n=last('sleepSecs'),c=last('ctl');
+  const day=d=>d?d.id.slice(8)+'/'+d.id.slice(5,7):'';
+  const hm=x=>Math.floor(x/3600)+' h '+String(Math.round(x%3600/60)%60).padStart(2,'0');
+  $('tiles').innerHTML=
+    tile('VFC',h?Math.round(h.hrv):'—',h?day(h)+' · moy. '+(avg('hrv')??'—'):'')+
+    tile('FC repos',r?r.restingHR:'—',r?day(r)+' · moy. '+(avg('restingHR')??'—'):'')+
+    tile('Sommeil',n?hm(n.sleepSecs):'—',n?day(n)+(n.sleepScore?' · score '+Math.round(n.sleepScore):''):'')+
+    tile('Fraîcheur',c?Math.round(c.ctl-c.atl):'—',c?'forme '+Math.round(c.ctl)+' · fatigue '+Math.round(c.atl):'');
+  const a=[...acts].sort((x,y)=>y.start_date_local.localeCompare(x.start_date_local))[0];
+  if(a){
+    const info=[a.moving_time&&hm(a.moving_time),a.distance&&(a.distance/1000).toFixed(1)+' km',a.total_elevation_gain&&Math.round(a.total_elevation_gain)+' m D+',a.icu_weighted_avg_watts&&a.icu_weighted_avg_watts+' W NP',a.average_heartrate&&Math.round(a.average_heartrate)+' bpm',a.icu_training_load&&'charge '+a.icu_training_load].filter(Boolean);
+    $('last').innerHTML='<b>'+esc(a.name||a.type||'Activité')+'</b><br><small>'+esc(a.start_date_local.slice(0,10).split('-').reverse().join('/'))+'</small><br>'+info.map(esc).join(' · ');
+  }
+  const d30=days.slice(-30);
+  const hv=d30.filter(d=>d.hrv>0);
+  if(hv.length>1){
+    const v=hv.map(d=>d.hrv),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);
+    const lo=Math.min(...v)-3,hi=Math.max(...v)+3,y=x=>105-(x-lo)/(hi-lo)*100;
+    $('hrv').innerHTML='<svg viewBox="0 0 300 110" preserveAspectRatio="none"><rect x="0" width="300" y="'+y(m+0.75*sd)+'" height="'+(y(m-0.75*sd)-y(m+0.75*sd))+'" fill="#4da3ff33"/><polyline fill="none" stroke="#7ee0b8" stroke-width="2" points="'+v.map((x,i)=>(i/(v.length-1)*300)+','+y(x)).join(' ')+'"/></svg><small>Bande bleue : ta zone habituelle</small>';
+  }
+  const sl=d30.map(d=>(d.sleepSecs||0)/3600);
+  if(sl.some(x=>x))$('sleep').innerHTML=bars(sl,'#9b7bff')+'<small>Durée par nuit, max '+Math.max(...sl).toFixed(1)+' h</small>';
+  const mon=add(new Date(),-((new Date().getDay()+6)%7));
+  const wk=[...Array(8)].map((_,i)=>{const s0=iso(add(mon,(i-7)*7)),s1=iso(add(mon,(i-6)*7));return acts.filter(a=>{const t=a.start_date_local.slice(0,10);return t>=s0&&t<s1}).reduce((t,a)=>t+(a.icu_training_load||0),0)});
+  $('load').innerHTML=bars(wk,'#ffb14d')+'<small>8 semaines · en cours : '+Math.round(wk[7])+'</small>';
+}
 async function load(){
   status=null;showWeek();
   if(!key)return;
@@ -118,6 +172,8 @@ async function load(){
     const v=verdict(days);status=v.s;
     $('today').innerHTML='<div class="big">'+v.title+'</div>'+v.why;
     chart(days);showWeek();
+    const acts=await api('activities?oldest='+iso(add(new Date(),-63))+'&newest='+iso(new Date())+'T23:59:59');
+    dashboard(days,acts);
   }catch(e){$('today').textContent='Erreur : '+e.message}
 }
 $('send').onclick=async()=>{
@@ -134,6 +190,7 @@ $('send').onclick=async()=>{
   $('send').disabled=false;
 };
 $('save').onclick=()=>{key=$('key').value.trim();ftp=+$('ftp').value||293;store.set('key',key);store.set('ftp',ftp);load()};
+document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0)});
 $('key').value=key;$('ftp').value=ftp;load();
 </script>
 </body>
