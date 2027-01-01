@@ -12,6 +12,7 @@
 <style>
 :root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#9aa0b0;--mint:#8bc9b8;--gold:#d3b574;--blue:#7c96e6;--red:#e58a86}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#e3e5ec;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 90px)}
 h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:24px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
@@ -35,18 +36,32 @@ a{color:var(--mint)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1c1e26;border-top:1px solid var(--line);padding:4px 4px calc(env(safe-area-inset-bottom) + 4px)}
 nav button{border:0;background:none;color:var(--mut);padding:10px 0;font-size:13px}nav button.on{color:var(--mint);font-weight:700}
 section{display:none}section.on{display:block}
+/* Écran large : paysage 16:9, tablette, ordinateur */
+@media (min-width:640px){
+body{max-width:1500px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 108px)}
+nav{right:auto;top:0;width:calc(env(safe-area-inset-left) + 92px);flex-direction:column;justify-content:center;gap:4px;border-top:0;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px)}
+nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e39}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+.cols>div>h2:first-child,.cols>div>.card:first-child,.cols>div>div:first-child>.card{margin-top:0}
+#week{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:start;margin:10px 0}#week .card{margin:0}
+#send{max-width:420px;display:block;margin:10px auto}
+}
+@media (min-width:1000px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}svg{height:150px}svg.ring{height:96px}svg.prof{height:60px}}
 </style>
 </head>
 <body>
 <section id="p0" class="on">
 <h1>Roule ou repos ?</h1>
+<div class="cols"><div>
 <div id="today" class="card">Ajoute ta clé dans l'onglet Réglages.</div>
 <div id="session"></div>
 <h2>Analyse du coach</h2><div id="coach" class="card">—</div>
+</div><div>
 <div id="summary"></div>
 <h2>Activités récentes</h2><div id="hist" class="card">—</div>
 <h2>Santé au quotidien</h2><div id="tiles" class="grid"></div>
 <p><small id="sync"></small></p>
+</div></div>
 </section>
 <section id="p1">
 <h1>Ma semaine</h1>
@@ -57,8 +72,10 @@ section{display:none}section.on{display:block}
 </section>
 <section id="p2">
 <h1>Ma saison</h1>
+<div class="cols"><div>
 <div id="next"></div>
 <h2>Forme prévue si tu suis le plan</h2><div id="proj" class="card">—</div>
+</div><div>
 <h2>Plan des semaines</h2><div id="season" class="card">—</div>
 <h2>Mes courses</h2>
 <div class="card"><div id="races"></div>
@@ -67,22 +84,27 @@ section{display:none}section.on{display:block}
 <div class="grid"><label>Distance (km)<input id="rkm" type="number" inputmode="decimal"></label><label>Dénivelé (m)<input id="rup" type="number" inputmode="numeric"></label></div>
 <label>Importance<select id="rprio"><option value="A">A · objectif, affûtage complet</option><option value="B">B · importante, veille allégée</option><option value="C">C · entraînement</option></select></label>
 <button id="radd" class="primary">Ajouter la course</button></div>
+</div></div>
 </section>
 <section id="p3">
 <h1>Stats</h1>
+<div class="cols"><div>
 <h2>FTP</h2><div id="ftpc" class="card">—</div>
 <h2>Courbe de puissance</h2><div id="curve" class="card">—</div>
 <h2>Répartition par zone · 28 jours</h2><div id="zones" class="card">—</div>
 <h2>Forme et fatigue · 90 jours</h2><div id="chart" class="card">—</div>
 <h2>Efficacité en endurance</h2><div id="eff" class="card">—</div>
+</div><div>
 <h2>Charge par semaine</h2><div id="load" class="card">—</div>
 <h2>Vélo par mois</h2><div id="months" class="card">—</div>
 <h2>Records sur 12 mois</h2><div id="recs" class="card">—</div>
 <h2>VFC · 30 jours</h2><div id="hrv" class="card">—</div>
 <h2>Sommeil · 30 nuits</h2><div id="sleep" class="card">—</div>
+</div></div>
 </section>
 <section id="p4">
 <h1>Réglages</h1>
+<div class="cols"><div>
 <div class="card">
 <label>Clé API intervals.icu<input id="key" type="password" autocomplete="off"></label>
 <label>FTP (W)<input id="ftp" type="number" inputmode="numeric"></label>
@@ -90,9 +112,11 @@ section{display:none}section.on{display:block}
 <div id="avail" class="grid"></div>
 <button id="save" class="primary">Enregistrer</button>
 </div>
+</div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Effacer la copie des données</button><small>Version 6</small></div>
+<button id="wipe">Effacer la copie des données</button><small>Version 7</small></div>
+</div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
 <script>
