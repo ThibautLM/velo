@@ -7,17 +7,20 @@
 <meta name="apple-mobile-web-app-title" content="Roule ?">
 <title>Roule ?</title>
 <style>
-:root{--bg:#0b0d12;--card:#161a22;--mut:#8b93a7;--blue:#4da3ff}
-body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#eef1f7;padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 90px)}
-h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:22px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0}
+:root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#959bab;--mint:#8bc9b8}
+body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#e3e5ec;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 90px)}
+h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:24px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;min-width:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.lab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .val{font-size:28px;font-weight:700}.big{font-size:24px;font-weight:700;margin-bottom:4px}
-button,input{font:inherit;padding:12px;border-radius:12px;border:1px solid #333a48;background:#0f1218;color:inherit;width:100%;box-sizing:border-box;margin:5px 0}
-.primary{background:#0a7aff;border:0;color:#fff}
-small{color:var(--mut)}svg{width:100%;height:110px;display:block}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#11141bee;padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{border:0;background:none;color:var(--mut)}nav button.on{color:var(--blue);font-weight:700}
+.row{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.row span:first-child{color:var(--mut)}
+.bar{height:9px;border-radius:5px;background:#383c46;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+button,input{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#101218;color:inherit;width:100%;box-sizing:border-box;margin:5px 0}
+.primary{background:var(--mint);border:0;color:#10231e;font-weight:700}
+small{color:var(--mut)}svg{width:100%;height:100px;display:block;margin:8px 0}.spark svg{height:44px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1c1e26f2;border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{border:0;background:none;color:var(--mut);padding:10px 2px;font-size:14px}nav button.on{color:var(--mint);font-weight:700}
 section{display:none}section.on{display:block}
 </style>
 </head>
@@ -25,8 +28,10 @@ section{display:none}section.on{display:block}
 <section id="p0" class="on">
 <h1>Roule ou repos ?</h1>
 <div id="today" class="card">Ajoute ta clé dans l'onglet Réglages.</div>
-<div id="tiles" class="grid"></div>
+<div id="summary"></div>
 <h2>Dernière activité</h2><div id="last" class="card">—</div>
+<h2>Santé au quotidien</h2><div id="tiles" class="grid"></div>
+<h2>Vélo</h2><div id="bike"></div>
 </section>
 <section id="p1">
 <h1>Ma semaine</h1>
@@ -128,39 +133,52 @@ function chart(days){
   $('chart').innerHTML='<svg viewBox="0 0 300 150" preserveAspectRatio="none">'+line('ctl','#0a7aff')+line('atl','#ff375f')+'</svg><small>Bleu : forme ('+Math.round(v.at(-1).ctl)+') · Rose : fatigue ('+Math.round(v.at(-1).atl)+')</small>';
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const hm=x=>{const m=Math.round(x/60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const fr=(x,n=0)=>x.toFixed(n).replace('.',',');
 function bars(vals,color){
   const max=Math.max(1,...vals),w=300/vals.length;
-  return '<svg viewBox="0 0 300 110" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect x="'+(i*w+1)+'" y="'+(110-v/max*105)+'" width="'+Math.max(1,w-2)+'" height="'+(v/max*105)+'" rx="2" fill="'+color+'"/>').join('')+'</svg>';
+  return '<svg viewBox="0 0 300 100" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect x="'+(i*w+2)+'" y="'+(100-v/max*96-2)+'" width="'+Math.max(1,w-4)+'" height="'+(v/max*96+2)+'" rx="3" fill="'+color+'"/>').join('')+'</svg>';
 }
+function spark(v){
+  if(v.length<2)return '';
+  const lo=Math.min(...v),hi=Math.max(...v),p=v.map((x,i)=>(i/(v.length-1)*296+2).toFixed(1)+','+(hi===lo?50:92-(x-lo)/(hi-lo)*84).toFixed(1)).join(' ');
+  return '<div class="spark"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><polygon points="2,100 '+p+' 298,100" fill="#8bc9b822"/><polyline points="'+p+'" fill="none" stroke="#8bc9b8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>';
+}
+const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
 function dashboard(days,acts){
-  const last=f=>[...days].reverse().find(d=>d[f]!=null&&(d[f]>0||f==='ctl'));
-  const tile=(label,v,sub)=>'<div class="card"><small>'+label+'</small><div class="val">'+v+'</div><small>'+sub+'</small></div>';
-  const avg=f=>{const v=days.slice(-31,-1).map(d=>d[f]).filter(x=>x>0);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
-  const h=last('hrv'),r=last('restingHR'),n=last('sleepSecs'),c=last('ctl');
-  const day=d=>d?d.id.slice(8)+'/'+d.id.slice(5,7):'';
-  const hm=x=>Math.floor(x/3600)+' h '+String(Math.round(x%3600/60)%60).padStart(2,'0');
-  $('tiles').innerHTML=
-    tile('VFC',h?Math.round(h.hrv):'—',h?day(h)+' · moy. '+(avg('hrv')??'—'):'')+
-    tile('FC repos',r?r.restingHR:'—',r?day(r)+' · moy. '+(avg('restingHR')??'—'):'')+
-    tile('Sommeil',n?hm(n.sleepSecs):'—',n?day(n)+(n.sleepScore?' · score '+Math.round(n.sleepScore):''):'')+
-    tile('Fraîcheur',c?Math.round(c.ctl-c.atl):'—',c?'forme '+Math.round(c.ctl)+' · fatigue '+Math.round(c.atl):'');
-  const a=[...acts].sort((x,y)=>y.start_date_local.localeCompare(x.start_date_local))[0];
+  const series=f=>days.filter(d=>d[f]>0);
+  const day=d=>d.id.slice(8)+'/'+d.id.slice(5,7);
+  const sorted=[...acts].sort((x,y)=>y.start_date_local.localeCompare(x.start_date_local)),a=sorted[0];
+  const n=series('sleepSecs').at(-1),c=days.filter(d=>d.ctl!=null).at(-1);
+  const cell=(l,v,sub)=>'<div><div class="lab">'+l+'</div><div class="val">'+v+'</div><small>'+sub+'</small></div>';
+  const f=c?c.ctl-c.atl:null;
+  $('summary').innerHTML='<div class="card grid">'+
+    cell('Fraîcheur',c?Math.round(f):'—',c?(f>5?'Frais':f<-25?'Très fatigué':f<-10?'En charge':'Équilibré'):'')+
+    cell('Forme',c?Math.round(c.ctl):'—',c?'fatigue '+Math.round(c.atl):'')+
+    cell('Sommeil',n?hm(n.sleepSecs):'—',n?(n.sleepScore?'score '+Math.round(n.sleepScore):day(n)):'')+
+    cell('Dernière sortie',a&&a.distance?fr(a.distance/1000,1)+' km':a&&a.moving_time?hm(a.moving_time):'—',a?esc(a.start_date_local.slice(8,10)+'/'+a.start_date_local.slice(5,7)):'')+'</div>';
   if(a){
-    const info=[a.moving_time&&hm(a.moving_time),a.distance&&(a.distance/1000).toFixed(1)+' km',a.total_elevation_gain&&Math.round(a.total_elevation_gain)+' m D+',a.icu_weighted_avg_watts&&a.icu_weighted_avg_watts+' W NP',a.average_heartrate&&Math.round(a.average_heartrate)+' bpm',a.icu_training_load&&'charge '+a.icu_training_load].filter(Boolean);
-    $('last').innerHTML='<b>'+esc(a.name||a.type||'Activité')+'</b><br><small>'+esc(a.start_date_local.slice(0,10).split('-').reverse().join('/'))+'</small><br>'+info.map(esc).join(' · ');
+    const m=[[a.moving_time&&hm(a.moving_time),'durée'],[a.distance&&fr(a.distance/1000,1)+' km','distance'],[a.total_elevation_gain&&Math.round(a.total_elevation_gain)+' m','D+'],[a.icu_weighted_avg_watts&&a.icu_weighted_avg_watts+' W','puissance norm.'],[a.average_heartrate&&Math.round(a.average_heartrate)+' bpm','FC moy.'],[a.icu_training_load&&Math.round(a.icu_training_load),'charge']].filter(x=>x[0]);
+    $('last').innerHTML='<b>'+esc(a.name||a.type||'Activité')+'</b><div class="grid">'+m.map(x=>'<div><b>'+esc(x[0])+'</b><br><small>'+x[1]+'</small></div>').join('')+'</div>';
   }
-  const d30=days.slice(-30);
-  const hv=d30.filter(d=>d.hrv>0);
+  const tiles=[['hrv','VFC',x=>Math.round(x)+' ms'],['restingHR','FC au repos',x=>Math.round(x)+' bpm'],['sleepScore','Score sommeil',x=>Math.round(x)],['weight','Poids',x=>fr(x,1)+' kg'],['spO2','SpO2',x=>Math.round(x)+' %'],['respiration','Respiration',x=>fr(x,0)+' /min'],['steps','Pas',x=>Math.round(x).toLocaleString('fr-FR')],['vo2max','VO2 max',x=>fr(x,0)]];
+  $('tiles').innerHTML=tiles.map(([k,l,fm])=>{const v=series(k);if(!v.length)return '';return '<div class="card"><div class="val">'+fm(v.at(-1)[k])+'</div>'+l+'<br><small>'+day(v.at(-1))+'</small>'+spark(v.slice(-14).map(d=>d[k]))+'</div>'}).join('')||'<div class="card">Pas encore de données.</div>';
+  const w=series('weight').at(-1);
+  const z=[['Z1 récup.',0,55],['Z2 endurance',56,75],['Z3 tempo',76,90],['Z4 seuil',91,105],['Z5 VO2max',106,120],['Z6 anaérobie',121,150]];
+  $('bike').innerHTML='<div class="card"><div class="val">'+ftp+' W</div>FTP'+(w?row('Rapport puissance/poids',fr(ftp/w.weight,2)+' W/kg'):'')+'</div>'+
+    '<div class="card"><b>Zones de puissance</b>'+z.map(([l,lo,hi])=>row(l,(lo?Math.round(ftp*lo/100):0)+' – '+Math.round(ftp*hi/100)+' W')+'<div class="bar"><i style="width:'+(hi/1.5)+'%"></i></div>').join('')+'</div>';
+  const d30=days.slice(-30),hv=d30.filter(d=>d.hrv>0);
   if(hv.length>1){
     const v=hv.map(d=>d.hrv),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);
-    const lo=Math.min(...v)-3,hi=Math.max(...v)+3,y=x=>105-(x-lo)/(hi-lo)*100;
-    $('hrv').innerHTML='<svg viewBox="0 0 300 110" preserveAspectRatio="none"><rect x="0" width="300" y="'+y(m+0.75*sd)+'" height="'+(y(m-0.75*sd)-y(m+0.75*sd))+'" fill="#4da3ff33"/><polyline fill="none" stroke="#7ee0b8" stroke-width="2" points="'+v.map((x,i)=>(i/(v.length-1)*300)+','+y(x)).join(' ')+'"/></svg><small>Bande bleue : ta zone habituelle</small>';
+    const lo=Math.min(...v)-3,hi=Math.max(...v)+3,y=x=>95-(x-lo)/(hi-lo)*90;
+    $('hrv').innerHTML='<svg viewBox="0 0 300 100" preserveAspectRatio="none"><rect x="0" width="300" y="'+y(m+0.75*sd)+'" height="'+(y(m-0.75*sd)-y(m+0.75*sd))+'" fill="#8bc9b833"/><polyline fill="none" stroke="#8bc9b8" stroke-width="2" points="'+v.map((x,i)=>(i/(v.length-1)*300)+','+y(x)).join(' ')+'"/></svg><small>Bande : ta zone habituelle</small>';
   }
   const sl=d30.map(d=>(d.sleepSecs||0)/3600);
-  if(sl.some(x=>x))$('sleep').innerHTML=bars(sl,'#9b7bff')+'<small>Durée par nuit, max '+Math.max(...sl).toFixed(1)+' h</small>';
+  if(sl.some(x=>x))$('sleep').innerHTML=bars(sl,'#627fd9')+'<small>Durée par nuit, max '+fr(Math.max(...sl),1)+' h</small>';
   const mon=add(new Date(),-((new Date().getDay()+6)%7));
-  const wk=[...Array(8)].map((_,i)=>{const s0=iso(add(mon,(i-7)*7)),s1=iso(add(mon,(i-6)*7));return acts.filter(a=>{const t=a.start_date_local.slice(0,10);return t>=s0&&t<s1}).reduce((t,a)=>t+(a.icu_training_load||0),0)});
-  $('load').innerHTML=bars(wk,'#ffb14d')+'<small>8 semaines · en cours : '+Math.round(wk[7])+'</small>';
+  const week=f=>[...Array(8)].map((_,i)=>{const s0=iso(add(mon,(i-7)*7)),s1=iso(add(mon,(i-6)*7));return acts.filter(a=>{const t=a.start_date_local.slice(0,10);return t>=s0&&t<s1}).reduce((t,a)=>t+(a[f]||0),0)});
+  const ld=week('icu_training_load'),tm=week('moving_time');
+  $('load').innerHTML='<div class="val">'+Math.round(ld[7])+'</div>Charge cette semaine'+bars(ld,'#d3b574')+'<div class="val">'+hm(tm[7])+'</div>Durée cette semaine'+bars(tm,'#8bc9b8')+'<small>8 dernières semaines, tous sports</small>';
 }
 async function load(){
   status=null;showWeek();
