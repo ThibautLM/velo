@@ -25,7 +25,7 @@ h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:24px 4px 8px;color:
 .row{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.row span:first-child{color:var(--mut)}.row b{text-align:right;flex-shrink:0}
 .bar{height:8px;border-radius:5px;background:#383c46;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .top{display:flex;align-items:center;gap:16px}.ring{width:96px;height:96px;flex-shrink:0;margin:0}
-button,input,select{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#101218;color:inherit;width:100%;margin:5px 0;min-height:46px}
+button,input,select,textarea{font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#101218;color:inherit;width:100%;margin:5px 0;min-height:46px}
 .primary{background:var(--accent);border:0;color:#06192a;font-weight:700}
 .navw{display:flex;align-items:center;gap:8px}.navw button{width:52px;flex-shrink:0}.navw div{flex:1;text-align:center}
 small{color:var(--mut)}svg{width:100%;height:110px;display:block;margin:8px 0}.spark svg{height:44px}svg.prof{height:52px}
@@ -72,6 +72,16 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 <div id="week"></div>
 <button id="send" class="primary">Envoyer cette semaine vers intervals.icu</button>
 <div id="msg"></div>
+<h2>Modifier avec Claude</h2>
+<div class="card" id="ai">
+<label>Ce que tu veux changer<textarea id="ask" rows="3" placeholder="Ex. Je n'ai que 45 min jeudi et je veux rouler avec des amis dimanche"></textarea></label>
+<button id="copyq" class="primary">1. Copier ma demande</button>
+<small>Contient ta semaine affichée, ta FTP, ta forme, ton score du jour et tes courses. Colle-la dans une conversation Claude.</small>
+<p><a href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude</a></p>
+<label>2. Colle ici la réponse de Claude<textarea id="ans" rows="3"></textarea></label>
+<button id="readans">Vérifier la proposition</button>
+<div id="prop"></div>
+</div>
 </section>
 <section id="p2">
 <h1>Ma saison</h1>
@@ -118,7 +128,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 9</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 10</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Semaine</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
@@ -208,18 +218,20 @@ function make(type,lvl,max){
   else if(type==='court'){const [n,k]=L.lv[lvl];const r=fit(n,x=>[WU,{n:x,s:[...Array(k)].flatMap(()=>[{m:.5,p:120},{m:.5,p:50}]).concat({m:5,p:55})},CD]);parts=r[1];label=' '+r[0]+' × '+k+' min'}
   else{const [n,on]=L.lv[lvl];const r=fit(n,x=>[WU,{n:x,s:[{m:on,p:L.p},{m:L.off||on,p:55}]},CD]);parts=r[1];label=' '+r[0]+' × '+on+' min'}
   const d=dur(parts);if(!label)label=' '+(d<60?Math.round(d)+' min':hm(d*60));
-  // Charge estimée à partir de la puissance normalisée
-  const f=flat(parts),ifr=Math.pow(f.reduce((t,s)=>t+s.m*((s.p+(s.q||s.p))/200)**4,0)/d,.25);
-  return {type,name:L.t+label,parts,min:d,load:Math.round(d/60*ifr*ifr*100),hard:HARD.includes(type)};
+  return {type,name:L.t+label,parts,min:d,load:loadOf(parts),hard:HARD.includes(type)};
 }
-const len=m=>m<1?Math.round(m*60)+'s':m+'m';
+// Charge estimée à partir de la puissance normalisée
+function loadOf(parts){const d=dur(parts),i=Math.pow(flat(parts).reduce((t,s)=>t+s.m*((s.p+(s.q||s.p))/200)**4,0)/d,.25);return Math.round(d/60*i*i*100)}
+const custom=o=>({type:'perso',name:o.name,parts:o.parts,min:dur(o.parts),load:loadOf(o.parts),hard:flat(o.parts).some(s=>Math.max(s.p,s.q||0)>=80)});
+const len=m=>{const t=Math.round(m*60),a=Math.floor(t/60),b=t%60;return (a?a+'m':'')+(b?b+'s':'')};
 const stepTxt=s=>'- '+len(s.m)+' '+s.p+(s.q?'-'+s.q:'')+'%';
 const descr=parts=>parts.map(x=>x.n?'\n'+x.n+'x\n'+x.s.map(stepTxt).join('\n')+'\n':stepTxt(x)).join('\n').trim().replace(/\n{3,}/g,'\n\n');
 const W=p=>Math.round(ftp*p/100);
-const human=parts=>{const one=s=>(s.m<1?Math.round(s.m*60)+' s':s.m+' min')+' à '+W(s.p)+(s.q?'–'+W(s.q):'')+' W';
+const human=parts=>{const one=s=>len(s.m).replace('m',' min ').replace('s',' s').trim()+' à '+W(s.p)+(s.q?'–'+W(s.q):'')+' W';
   return '<ul>'+parts.map(x=>{if(!x.n)return '<li>'+one(x)+'</li>';const a=x.s,out=[];
     // regroupe les motifs répétés (over-under, 30/30)
-    if(a.length>4){const k=(a.length-1)/2;out.push(k+' fois : '+one(a[0])+', puis '+one(a[1]),'puis '+one(a.at(-1)))}else out.push(...a.map(one));
+    const alt=a.length>4&&a.length%2===1&&a.slice(0,-1).every((z,i)=>z.m===a[i%2].m&&z.p===a[i%2].p&&z.q===a[i%2].q);
+    if(alt){const k=(a.length-1)/2;out.push(k+' fois : '+one(a[0])+', puis '+one(a[1]),'puis '+one(a.at(-1)))}else out.push(...a.map(one));
     return '<li><b>'+x.n+' séries</b><br>'+out.join('<br>')+'</li>'}).join('')+'</ul>'};
 const zc=p=>p<=55?'#5b6173':p<=75?ACC:p<=90?GOLD:p<=105?'#e0995e':RED;
 function prof(parts){const f=flat(parts),t=dur(parts);let x=0;
@@ -268,7 +280,7 @@ function genWeek(mon){
         if(r.p!=='C'&&n===1){type='debloc';cap=45}
         if(r.p!=='C'&&n===-1){type='recup';cap=45}
       }}
-    if(ov[date]&&!String(type).startsWith('race')){auto=false;if(ov[date]==='repos')type=null;else if(LIB[ov[date]]){type=ov[date];cap=Math.max(max,60)}}
+    if(ov[date]&&!String(type).startsWith('race')){auto=false;if(ov[date].parts){out.push({date,auto,...custom(ov[date])});continue}if(ov[date]==='repos')type=null;else if(LIB[ov[date]]){type=ov[date];cap=Math.max(max,60)}}
     if(!type){out.push({date,rest:true,auto,load:0,min:0});continue}
     if(type.startsWith('race')){const r=near[+type.slice(5)],e=estimate(r);out.push({date,race:r,name:r.n,load:e?e.load:150,min:e?e.h*60:0});continue}
     out.push({date,auto,...make(type,lvl,cap)});
@@ -330,12 +342,12 @@ function sessionCard(s,full){
   const t=now(),done=doneOn(s.date),head='<div class="lab">'+(s.date===t?'Aujourd\'hui · ':'')+long(s.date)+'</div>';
   const did=done.length?'<div class="row"><span>✓ Réalisé</span><b>'+hm(done.reduce((a,x)=>a+(x.moving_time||0),0))+' · charge '+Math.round(done.reduce((a,x)=>a+(x.icu_training_load||0),0))+'</b></div>':'';
   if(s.race){const e=estimate(s.race);return '<div class="card" style="border-color:'+RED+'">'+head+'<div class="big">🏁 '+esc(s.name)+'</div>'+(e?'Environ '+hm(e.h*3600)+' à '+e.w+' W':'Jour de course')+did+'</div>'}
-  const opts='<label><small>Changer la séance</small><select data-date="'+s.date+'"><option value="">Plan automatique</option><option value="repos"'+(ov[s.date]==='repos'?' selected':'')+'>Repos</option>'+Object.keys(LIB).map(k=>'<option value="'+k+'"'+(ov[s.date]===k?' selected':'')+'>'+LIB[k].t+'</option>').join('')+'</select></label>';
-  const note=s.note?'<div class="warn">'+s.note+'</div>':'';
+  const opts='<label><small>Changer la séance</small><select data-date="'+s.date+'"><option value="">Plan automatique</option>'+(ov[s.date]&&ov[s.date].parts?'<option value="perso" selected>Séance de Claude</option>':'')+'<option value="repos"'+(ov[s.date]==='repos'?' selected':'')+'>Repos</option>'+Object.keys(LIB).map(k=>'<option value="'+k+'"'+(ov[s.date]===k?' selected':'')+'>'+LIB[k].t+'</option>').join('')+'</select></label>';
+  const note=s.note?'<div class="warn">'+esc(s.note)+'</div>':'';
   if(s.rest)return '<div class="card">'+head+'<b>Repos</b>'+note+did+(s.date>=t?'<details><summary>Ajouter une séance</summary>'+opts+'</details>':'')+'</div>';
   const miss=!done.length&&s.date<t?'<div class="miss">Pas de sortie vélo ce jour-là</div>':'';
-  return '<div class="card">'+head+'<div class="big">'+s.name+'</div><small>'+hm(s.min*60)+' · charge prévue '+s.load+'</small>'+prof(s.parts)+note+did+miss+
-    '<details'+(full?' open':'')+'><summary>Détail de la séance</summary>'+human(s.parts)+'<p><small>'+LIB[s.type].why+'</small></p>'+(s.date>=t?opts:'')+'</details></div>';
+  return '<div class="card">'+head+'<div class="big">'+esc(s.name)+'</div><small>'+hm(s.min*60)+' · charge prévue '+s.load+'</small>'+prof(s.parts)+note+did+miss+
+    '<details'+(full?' open':'')+'><summary>Détail de la séance</summary>'+human(s.parts)+'<p><small>'+(s.type==='perso'?'Séance proposée par Claude.':LIB[s.type].why)+'</small></p>'+(s.date>=t?opts:'')+'</details></div>';
 }
 function showWeek(){
   const mon=addI(baseMon(),weekOff*7),w=genWeek(mon).map(adapt),ph=phase(mon);
@@ -346,8 +358,8 @@ function showWeek(){
   const td=genWeek(mondayOf(now())).map(adapt).find(s=>s.date===now());
   $('session').innerHTML='<h2>Séance du jour</h2>'+(td?sessionCard(td,true):'<div class="card">Rien de prévu. Le plan commence le '+long(START)+'.</div>');
 }
-$('prev').onclick=()=>{weekOff--;showWeek()};$('nextw').onclick=()=>{weekOff++;showWeek()};
-document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.dataset.date;if(!d)return;if(e.target.value)ov[d]=e.target.value;else delete ov[d];store.set('ov',JSON.stringify(ov));showWeek();showSeason()});
+$('prev').onclick=()=>{weekOff--;$('prop').innerHTML='';showWeek()};$('nextw').onclick=()=>{weekOff++;$('prop').innerHTML='';showWeek()};
+document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.dataset.date;if(!d)return;if(e.target.value==='perso')return;if(e.target.value)ov[d]=e.target.value;else delete ov[d];store.set('ov',JSON.stringify(ov));showWeek();showSeason()});
 
 /* ---------- Saison ---------- */
 function showSeason(){
@@ -502,6 +514,54 @@ $('send').onclick=async()=>{
     $('msg').innerHTML='<div class="card">'+n+' ajoutée(s), '+u+' modifiée(s), '+r+' retirée(s).'+(k?' '+k+' jour(s) laissé(s) tels quels : une autre séance y est déjà.':'')+'</div>';
   }catch(e){$('msg').textContent='Erreur : '+e.message}
   $('send').disabled=false;
+};
+
+/* ---------- Modifier avec Claude ---------- */
+const toJ=p=>p.map(x=>x.n?{fois:x.n,etapes:toJ(x.s)}:{min:x.m,de:x.p,...(x.q?{a:x.q}:{})});
+function prompt4(){
+  const mon=addI(baseMon(),weekOff*7),w=genWeek(mon),L=data&&data.days.filter(d=>d.ctl!=null&&d.id<=now()).at(-1);
+  const wk=w.map(s=>s.race?{date:s.date,course:s.name}:s.rest?{date:s.date,repos:true}:{date:s.date,nom:s.name,etapes:toJ(s.parts)});
+  const rc=allRaces().filter(x=>x.d>=now()).slice(0,6).map(x=>x.n+' le '+x.d+' (priorité '+x.p+(x.km?', '+x.km+' km':'')+(x.up?', '+x.up+' m D+':'')+')').join(' ; ');
+  return 'Tu es mon coach vélo. Modifie ma semaine d\'entraînement selon ma demande.\n\nMa demande : '+($('ask').value.trim()||'propose des améliorations')+
+  '\n\nContexte :\n- Aujourd\'hui : '+now()+'\n- FTP : '+ftp+' W\n- Phase : '+phase(mon).t+(L?'\n- Forme '+Math.round(L.ctl)+', fatigue '+Math.round(L.atl):'')+(state&&state.score?'\n- Score du jour : '+state.score+'/100':'')+
+  '\n- Minutes disponibles : '+DAYS.map((d,i)=>d+' '+avail[i]).join(', ')+(rc?'\n- Courses : '+rc:'')+
+  '\n\nSemaine actuelle (intensités en % de FTP, durées en minutes) :\n'+JSON.stringify({seances:wk})+
+  '\n\nExplique tes choix en 3 phrases maximum, puis termine par un seul bloc de code JSON au même format {"seances":[...]}, avec uniquement les jours modifiés, entre '+(mon<now()?now():mon)+' et '+addI(mon,6)+'. Un jour de repos s\'écrit {"date":"AAAA-MM-JJ","repos":true}. Une étape s\'écrit {"min":15,"de":55,"a":70} ("a" est facultatif) et une répétition {"fois":3,"etapes":[...]}, sans répétition imbriquée.';
+}
+$('copyq').onclick=async()=>{const t=prompt4();let ok=true;
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  $('copyq').textContent=ok?'✓ Copié, colle-le dans Claude':'Copie impossible';setTimeout(()=>$('copyq').textContent='1. Copier ma demande',4000)};
+// La réponse collée est vérifiée champ par champ avant d'être proposée
+function parseAns(txt){
+  const clean=txt.replace(/[“”«»]/g,'"').replace(/\u00a0/g,' '),k=clean.search(/\{\s*"seances"/),e=clean.lastIndexOf('}');
+  if(k<0||e<k)throw new Error('je ne trouve pas le bloc JSON. Copie toute la réponse de Claude.');
+  let j;try{j=JSON.parse(clean.slice(k,e+1))}catch(x){throw new Error('le bloc JSON est incomplet ou mal copié.')}
+  if(!Array.isArray(j.seances)||!j.seances.length||j.seances.length>7)throw new Error('aucune séance exploitable.');
+  const num=(v,a,b,l)=>{if(typeof v!=='number'||!(v>=a&&v<=b))throw new Error(l+' hors limites ('+String(v).slice(0,12)+').');return v};
+  const mon=addI(baseMon(),weekOff*7),end=addI(mon,6);
+  const step=(x,deep)=>{if(!x||typeof x!=='object')throw new Error('étape illisible.');
+    if(x.fois!=null){if(deep||!Array.isArray(x.etapes)||!x.etapes.length||x.etapes.length>60)throw new Error('répétition non prise en charge.');return {n:Math.round(num(x.fois,1,40,'nombre de répétitions')),s:x.etapes.map(y=>step(y,1))}}
+    const o={m:num(x.min,.1,480,'durée'),p:Math.round(num(x.de,30,200,'intensité'))};if(x.a!=null&&x.a!==x.de)o.q=Math.round(num(x.a,30,200,'intensité'));return o};
+  const seen=new Set();
+  return j.seances.map(q=>{
+    const d=String(q&&q.date);
+    if(!/^\d{4}-\d\d-\d\d$/.test(d)||d<mon||d>end)throw new Error('une date n\'est pas dans la semaine affichée ('+d.slice(0,12)+').');
+    if(d<now())throw new Error('le '+dm(d)+' est déjà passé.');
+    if(allRaces().some(r=>r.d===d))throw new Error('le '+dm(d)+' est un jour de course.');
+    if(seen.has(d))throw new Error('le '+dm(d)+' apparaît deux fois.');seen.add(d);
+    if(q.repos===true)return {d,v:'repos'};
+    if(!Array.isArray(q.etapes)||!q.etapes.length||q.etapes.length>60)throw new Error('séance sans étapes le '+dm(d)+'.');
+    const parts=q.etapes.map(x=>step(x,0));num(dur(parts),10,600,'durée totale');
+    return {d,v:{name:String(q.nom||'Séance').slice(0,70),parts}};
+  });
+}
+$('readans').onclick=()=>{
+  let p;try{p=parseAns($('ans').value)}catch(e){$('prop').innerHTML='<p class="warn">Réponse non appliquée : '+esc(e.message)+'</p>';return}
+  const mon=addI(baseMon(),weekOff*7),old=genWeek(mon),sum=w=>w.reduce((a,s)=>a+s.load,0),b=sum(old);
+  const a=old.reduce((t,s)=>{const q=p.find(x=>x.d===s.date);return t+(q?(q.v==='repos'?0:custom(q.v).load):s.load)},0);
+  $('prop').innerHTML='<p><b>Proposition</b></p>'+p.map(q=>{const o=old.find(s=>s.date===q.d),c=q.v==='repos'?null:custom(q.v);return '<div style="margin-top:14px"><div class="lab">'+long(q.d)+'</div><b>'+(c?esc(c.name):'Repos')+'</b><br><small>'+(c?hm(c.min*60)+' · charge '+c.load+' · ':'')+'avant : '+esc(o&&!o.rest?o.name:'Repos')+'</small>'+(c?prof(c.parts)+human(c.parts):'')+'</div>'}).join('')+
+    row('Charge de la semaine',b+' → '+a)+(a>b*1.3&&a-b>60?'<p class="warn">Attention : la charge augmente de plus de 30 %.</p>':'')+'<button id="applyp" class="primary">Appliquer</button>';
+  $('applyp').onclick=()=>{p.forEach(q=>ov[q.d]=q.v);store.set('ov',JSON.stringify(ov));$('ans').value='';$('ask').value='';showWeek();showSeason();$('prop').innerHTML='<p>✓ Semaine modifiée. Touche « Envoyer cette semaine » pour la mettre à jour sur Garmin.</p>'};
 };
 
 /* ---------- Réglages ---------- */
