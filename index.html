@@ -67,6 +67,7 @@ nav svg{width:26px;height:26px;margin:0}
 /* Safari iPhone donne une largeur propre aux champs date et heure */
 input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:48px;padding:0 12px;line-height:46px}
 input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:0}
+.st.fit{font-size:15px;line-height:1.2}
 .sb{display:flex;gap:3px;height:10px;margin:8px 0}.sb i{display:block;border-radius:3px;min-width:2px}.sb.tall{height:26px;margin:4px 0 0}
 .ph{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px;margin-top:10px}.ph b{display:block}.ph small::before,.sl small:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--c);margin-right:5px}.sl{display:flex;justify-content:space-between;gap:6px}
 .chk{display:flex;align-items:center;gap:12px;min-height:46px}.chk input{width:24px;height:24px;min-height:0;margin:0;flex-shrink:0;accent-color:var(--accent)}
@@ -202,7 +203,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=37,VDATE='2 janvier 2027';
+const VERSION=38,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -425,7 +426,7 @@ function gj(q){
   if(!o||typeof o!=='object')return null;
   const n=(x,a,b)=>typeof x==='number'&&x>=a&&x<=b?x:null,hr=x=>/^\d\d:\d\d$/.test(x||'')?x:null,arr=(x,k,a,b)=>Array.isArray(x)&&x.length>=k?x.slice(0,k).map(v=>n(v,a,b)):null;
   const z=Array.isArray(o.z)?[...[0,1,2,3].map(i=>n(o.z[i],0,1440)||0),hr(o.z[4]),hr(o.z[5]),n(o.z[6],20,200)]:null;
-  return {e:n(o.e,0,3000),h:arr(o.h,24,0,500),t:hr(o.t),b:arr(o.b,5,0,300),bh:arr(o.bh,24,0,100),s:arr(o.s,5,0,1440),i:arr(o.i,3,0,10000),c:arr(o.c,2,0,20000),z:z&&z[0]+z[1]+z[2]>0?z:null}}
+  return {e:n(o.e,0,3000),h:arr(o.h,24,0,500),t:hr(o.t),b:arr(o.b,5,0,300),bh:arr(o.bh,24,0,100),s:arr(o.s,5,0,1440),i:arr(o.i,3,0,10000),c:arr(o.c,2,0,20000),n:arr(o.n,6,0,300),q:arr(o.q,3,0,20000),z:z&&z[0]+z[1]+z[2]>0?z:null}}
 const gjd=d=>gj(data&&data.days.find(x=>x.id===d));
 function dayInfo(d){
   const st=d===now()&&state?state:readiness(data.days,d),q=data.days.find(x=>x.id===d)||{},c=data.days.filter(x=>x.id<=d&&x.ctl!=null).at(-1);
@@ -826,7 +827,14 @@ function healthTiles(days,acts){
   const st=(c,x)=>'<div class="st"><i style="background:'+c+'"></i>'+x+'</div>',join=(...a)=>a.filter(Boolean).join('<br>');
   // VFC : moyenne 7 jours face à la zone habituelle
   const H=S('hrv');
-  if(H.length){
+  // Journées Garmin des 4 dernières semaines
+  const M=[...Array(28)].map((_,i)=>{const id=addI(t,i-27);return {i,id,g:gj(days.find(d=>d.id===id))}}).filter(x=>x.g),nv=M.filter(x=>x.g.n&&x.g.n[0]&&x.g.n[5]!=null&&x.g.n[3]&&x.g.n[4]).at(-1);
+  if(nv&&nv.id>=addI(t,-2)){
+    const [x,ln,b0,b1,b2,k]=nv.g.n,N=[[RED,'Faible'],[RED,'Basse'],[GOLD,'Déséquilibrée'],[GO,'Équilibrée']][k]||[GOLD,'—'],w=b2-b1,lo0=b0&&b0<b1?b0:b1-w*.25,lo=Math.min(lo0-w*.25,x-2),hi=Math.max(b2+w*.35,x+2),T=hi-lo;
+    const pts=M.filter(q=>q.g.n&&q.g.n[0]&&q.g.n[3]&&q.g.n[4]).map(q=>({i:q.i,v:q.g.n[0],b:[q.g.n[3],q.g.n[4]],k:q.g.n[5]})),ys=pts.flatMap(q=>[q.v,...q.b]),y0=Math.min(...ys)-1,y1=Math.max(...ys)+1,X=i=>(4+i/27*142).toFixed(1),Y=v=>(44-(v-y0)/(y1-y0)*40).toFixed(1);
+    out.push(tile(icn('#e58a86','<path d="M3 12h4l2-6 4 12 2.500-6H21"/>'),'Statut de la VFC','<div class="st"><i style="background:'+N[0]+'"></i>'+N[1]+'</div><div class="num">'+x+' ms <small>moy. 7 j</small></div>'+rangeBar([[lo0-lo,RED],[b1-lo0,GOLD],[w,GO],[hi-b2,GOLD]],(x-lo)/T)+'<small>Zone Garmin : '+b1+' à '+b2+' ms</small>',
+      (pts.length>1?'<svg viewBox="0 0 150 48" aria-hidden="true"><polygon fill="#3a4050" points="'+pts.map(q=>X(q.i)+','+Y(q.b[1])).join(' ')+' '+[...pts].reverse().map(q=>X(q.i)+','+Y(q.b[0])).join(' ')+'"/>'+pts.map(q=>{const cx=+X(q.i),cy=+Y(q.v);return q.k>=3?'<circle cx="'+cx+'" cy="'+cy+'" r="2.300" fill="'+GO+'"/>':q.k===2?'<rect x="'+(cx-2)+'" y="'+(cy-2)+'" width="4" height="4" fill="'+GOLD+'"/>':'<path d="M'+cx+' '+(cy-2.600)+'l2.600 4.600h-5.200z" fill="'+RED+'"/>'}).join('')+'</svg>':'')+join('4 dernières semaines',ln?'Dernière nuit : '+ln+' ms':'',when(nv))));
+  }else if(H.length){
     const ic=icn('#e58a86','<path d="M3 12h4l2-6 4 12 2.500-6H21"/>'),last=H.at(-1),a7=d=>mean(H.filter(q=>q.id<=d&&q.id>addI(d,-7)).map(q=>q.hrv)),base=d=>{const v=H.filter(q=>q.id<=d&&q.id>addI(d,-60)).map(q=>q.hrv);return v.length<14?null:[mean(v)-.75*sdev(v),mean(v)+.75*sdev(v)]};
     const x=a7(last.id),b=base(last.id);
     if(b&&b[1]>b[0]){
@@ -848,7 +856,15 @@ function healthTiles(days,acts){
   const sl=sleepCard(days);if(sl)out.push(sl);
   // Statut d'entraînement, calculé par l'appli
   const C=days.filter(d=>d.ctl!=null&&d.id<=t),c=C.at(-1),c14=c&&C.find(d=>d.id===addI(c.id,-14));
-  if(c&&c14&&c.ctl>5){
+  const TS={1:['Désentraî\u00adnement','#9aa0b0','Charge trop faible pour garder ta forme'],2:['Improductif','#e0995e','Tu t\'entraînes, mais ta VO2 max baisse'],3:['Récupération',ACC,'Charge légère, ton corps récupère'],4:['Maintien','#d9cf6a','Charge suffisante, forme stable'],5:['Productif',GO,'Bonne charge, ta VO2 max monte'],6:['Pic de forme',BLUE,'Idéal pour une course'],7:['Surcharge',RED,'Charge très élevée : lève le pied'],8:['Tension','#d977c8','Ta VFC montre que tu récupères mal']};
+  const Qs=M.filter(x=>x.g.q&&TS[x.g.q[0]]),ql=Qs.at(-1);
+  if(ql&&ql.id>=addI(t,-2)){
+    const [k,a,ch]=ql.g.q,d=TS[k];let j=Qs.length-1;while(j>0&&Qs[j-1].g.q[0]===k&&gap(Qs[j-1].id,Qs[j].id)===1)j--;
+    const runs=[];Qs.forEach(x=>{const e=runs.at(-1);e&&e[0]===x.g.q[0]?e[1]++:runs.push([x.g.q[0],1])});
+    const lo=Math.round(ch*.8),hi=Math.round(ch*1.5),mx=Math.max(hi*1.25,a*1.05);
+    out.push(tile(icn(d[1],'<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>'),'Statut d\'entraînement','<div class="st fit"><i style="background:'+d[1]+'"></i><span style="min-width:0">'+d[0]+'</span></div><small>'+(j>0?'Depuis le '+dm(Qs[j].id)+'. ':'')+d[2]+'</small><div><b>Charge '+a+'</b>'+rangeBar([[lo,'#56617a'],[hi-lo,GO],[mx-hi,RED]],a/mx)+'<small>Zone idéale : '+lo+' à '+hi+'</small></div>',
+      '<div class="sb">'+runs.map(q=>'<i style="flex:'+q[1]+';background:'+TS[q[0]][1]+'" title="'+TS[q[0]][0]+'"></i>').join('')+'</div>4 dernières semaines<br>Calculé comme Garmin'));
+  }else if(c&&c14&&c.ctl>5){
     const ra=c.atl/c.ctl,d=c.ctl-c14.ctl,s=ra>1.5?[RED,'Surcharge','Lève le pied']:d<-2?['#9aa0b0','En baisse','Forme en recul']:ra<.7?[ACC,'Récup.','Charge légère']:d>1.5?[GO,'En progrès','Forme en hausse']:[GOLD,'Maintien','Forme stable'];
     const wk=[...Array(4)].map((_,i)=>{const a=addI(t,-27+i*7),b=addI(a,6);return Math.round(acts.filter(q=>{const e=q.start_date_local.slice(0,10);return e>=a&&e<=b}).reduce((n,q)=>n+(q.icu_training_load||0),0))}),mx=Math.max(...wk,1);
     out.push(tile(icn(GOLD,'<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>'),'Statut d\'entraînement',st(s[0],s[1])+'<div class="num">'+(d>0?'+':d<0?'−':'')+fr(Math.abs(d),0)+' <small>de forme en 14 j</small></div><small>'+s[2]+'</small>','<div class="wb" style="grid-template-columns:repeat(4,1fr)">'+wk.map((x,i)=>'<div><i style="height:'+Math.max(2,x/mx*34).toFixed(0)+'px;background:'+(i===3?ACC:'#56617a')+'"></i><span'+(i===3?' class="on"':'')+'>'+x+'</span></div>').join('')+'</div>Charge, 4 × 7 jours'));
