@@ -7,9 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vélo">
 <meta name="theme-color" content="#15171f">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-3.png">
 <link rel="icon" type="image/png" href="icon-3.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://intervals.icu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://intervals.icu; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>Vélo</title>
@@ -172,6 +173,13 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </div>
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
+<div class="card" id="pushc"><b>Notification du matin</b>
+<p id="pst" style="margin:6px 0"></p>
+<div id="pon" hidden><button id="pbtn" class="primary">1. Autoriser et tester</button></div>
+<div id="pcfg" hidden><label>Pas avant<input id="ptime" type="time"></label>
+<button id="pcopy" class="primary">2. Copier le code secret</button>
+<small>Ce code contient ta clé intervals.icu. Colle-le uniquement dans le secret <b>VELO_NOTIF</b> de ton dépôt GitHub privé, jamais dans un chat ou une note.</small>
+<button id="ptest">Refaire un test</button><button id="poff">Désactiver</button></div></div>
 <div class="card" id="natc" hidden><b>Appli iPhone</b>
 <label class="chk"><input id="nlock" type="checkbox">Verrouiller avec Face ID</label>
 <label class="chk"><input id="nnotif" type="checkbox">Notification de la séance le matin</label>
@@ -187,7 +195,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=28,VDATE='2 janvier 2027';
+const VERSION=29,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 // Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
@@ -994,6 +1002,43 @@ $('readans').onclick=()=>{
   $('applyp').onclick=()=>{p.forEach(q=>ov[q.d]=q.v);store.set('ov',JSON.stringify(ov));$('ans').value='';$('ask').value='';showWeek();showSeason();$('prop').innerHTML='<p>✓ Semaine modifiée. Touche « Envoyer » dans le calendrier pour la mettre à jour sur Garmin.</p>'};
 };
 
+/* ---------- Notifications ---------- */
+const PUSH_OK=!NAT&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const STAND=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let pushReg=null,pushKey=null;
+const pushSub=async()=>{if(!PUSH_OK)return null;const r=pushReg||await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null};
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),unb=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+// La paire de clés d'envoi est créée sur le téléphone et n'est gardée qu'ici
+async function pushPrep(){
+  pushReg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  pushKey=json('push',null);
+  if(!pushKey||!pushKey.pub){const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),j=await crypto.subtle.exportKey('jwk',k.privateKey);
+    pushKey={pub:b64(new Uint8Array([4,...unb(j.x),...unb(j.y)])),priv:j.d,time:'07:00'};store.set('push',JSON.stringify(pushKey))}
+}
+async function pushUI(){
+  const say=x=>$('pst').textContent=x;$('pon').hidden=$('pcfg').hidden=true;
+  if(NAT){$('pushc').hidden=true;return}
+  if(!PUSH_OK)return say(STAND?'Cet appareil ne permet pas les notifications web. Il faut iOS 16.4 ou plus récent.':'Ouvre l\'appli depuis l\'icône de l\'écran d\'accueil : les notifications ne marchent pas dans un onglet Safari.');
+  try{
+    await pushPrep();const s=await pushSub();$('ptime').value=pushKey.time||'07:00';
+    if(Notification.permission==='denied')return say('Notifications refusées. Autorise-les dans Réglages iPhone, Notifications, puis reviens ici.');
+    if(s&&Notification.permission==='granted'){say('Autorisées sur cet appareil.');$('pcfg').hidden=false}
+    else{say('Ta récupération et la séance du jour, chaque matin.');$('pon').hidden=false}
+  }catch(e){say('Notifications indisponibles : '+e.message)}
+}
+const pushTest=()=>pushReg.showNotification('Rest or Train',{body:'Les notifications marchent sur cet appareil.',icon:'icon-3.png',tag:'test'});
+$('pbtn').onclick=()=>{
+  // subscribe() doit partir directement du geste
+  pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb(pushKey.pub)}).then(pushTest).then(pushUI).catch(e=>{pushUI().then(()=>{if(Notification.permission!=='denied')$('pst').textContent='Activation impossible : '+e.message})});
+};
+$('ptest').onclick=()=>pushTest().catch(e=>$('pst').textContent='Test impossible : '+e.message);
+$('ptime').onchange=()=>{pushKey.time=$('ptime').value||'07:00';store.set('push',JSON.stringify(pushKey));$('pst').textContent='Heure changée : recopie le code secret dans GitHub.'};
+$('pcopy').onclick=async()=>{
+  const sub=await pushSub();if(!sub)return pushUI();if(!key)return void($('pst').textContent='Ajoute d\'abord ta clé intervals.icu.');
+  const ok=await copyTxt(JSON.stringify({velo:1,key,sub:sub.toJSON(),pub:pushKey.pub,priv:pushKey.priv,time:pushKey.time||'07:00'}));
+  $('pcopy').textContent=ok?'✓ Copié, colle-le dans GitHub':'Copie impossible';setTimeout(()=>$('pcopy').textContent='2. Copier le code secret',5000)};
+$('poff').onclick=async()=>{if(!confirm('Désactiver la notification du matin sur cet appareil ?'))return;const x=await pushSub();if(x)await x.unsubscribe();store.del('push');pushKey=null;pushUI()};
+
 /* ---------- Appli iPhone et sauvegarde ---------- */
 function natPlan(){
   if(!NAT)return;const t=now(),it=[];
@@ -1038,8 +1083,8 @@ async function checkVer(){
 }
 $('avail').innerHTML=DAYS.map((d,i)=>'<label>'+d+'<input id="av'+i+'" type="number" inputmode="numeric" min="0" max="480" value="'+(+avail[i]||0)+'"></label>').join('');
 $('save').onclick=()=>{const k=$('key').value.trim();if(k!==key){data=null;curves=null;store.del('cache')}key=k;ftp=clamp(+$('ftp').value||200,80,600);avail=DAYS.map((_,i)=>clamp(Math.round(+$('av'+i).value||0),0,480));store.set('key',key);store.set('ftp',ftp);store.set('avail',JSON.stringify(avail));document.querySelector('nav button').click();load()};
-$('wipe').onclick=()=>{if(!confirm('Effacer la clé, les courses, les réglages et les données de cet appareil ?'))return;['key','ftp','avail','races','ov','sent','cache','plog','res','rpe'].forEach(store.del);location.reload()};
-document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{b.parentNode.style.setProperty('--i',i);all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0);if(i===1)showHeat(true);if(i===4)checkVer()});
+$('wipe').onclick=()=>{if(!confirm('Effacer la clé, les courses, les réglages et les données de cet appareil ?'))return;['key','ftp','avail','races','ov','sent','cache','plog','res','rpe','push'].forEach(store.del);pushSub().then(x=>x&&x.unsubscribe()).catch(()=>{}).finally(()=>location.reload())};
+document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{b.parentNode.style.setProperty('--i',i);all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0);if(i===1)showHeat(true);if(i===4){checkVer();pushUI()}});
 $('key').value=key;$('ftp').value=ftp;load();
 </script>
 </body>
