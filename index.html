@@ -202,7 +202,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=36,VDATE='2 janvier 2027';
+const VERSION=37,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -459,7 +459,7 @@ function showToday(){
   const why=st.s?(st.bad.length?'À surveiller : '+st.bad.join(', ')+'.':st.s==='green'?'Aucun signal d\'alerte.':'Score moyen, sans alerte précise.')+(st.old?' <small>Certaines mesures datent de la veille.</small>':''):'Touche l\'anneau Récupération pour voir ce qui manque.';
   const sig=[i.d,st.score,i.slp,i.total,i.goal].join(),anim=sig!==lastRings;lastRings=sig;
   $('today').innerHTML=strip+'<div class="rings'+(anim?' anim':'')+'">'+
-    b('slp','Sommeil',sl,i.sq?'score '+i.sq:'sur 8 h',ring(i.sc,BLUE,sl))+
+    b('slp','Sommeil',i.sq?'score '+i.sq+', durée '+sl:sl,i.sq?sl.replace('h',' h '):'sur 8 h',i.sq?ring(i.sq,BLUE,String(i.sq)):ring(i.sc,BLUE,sl))+
     b('rec','Récupération',st.s?st.score+' %':'inconnue',past?long(i.d):'aujourd\'hui',ring(st.s?st.score:0,c,st.s?st.score+'%':'—'))+
     b('eff','Effort',i.total,i.goal?'séance '+i.load+'/'+i.goal:i.day!=null?'dont sport '+i.load:i.rest?'jour de repos':'charge',ring(i.total/i.ref*100,i.day!=null?'#8fb0d6':over?GOLD:ACC,String(i.total),8,i.day!=null?[i.load/i.ref*100,over?GOLD:ACC]:null))+'</div>'+
     '<div style="text-align:center;margin-top:12px"><div class="big" style="color:'+c+'">'+(past?'Récupération du '+dm(i.d):T)+'</div>'+why+'</div>'+
