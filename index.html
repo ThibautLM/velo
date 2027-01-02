@@ -59,6 +59,10 @@ nav svg{width:26px;height:26px;margin:0}
 .num{font-size:27px;font-weight:700;line-height:1.1}.num small{font-weight:400;font-size:13px}
 .rg{position:relative;display:flex;gap:3px;height:10px;margin:6px 0}.rg i{display:block;border-radius:2px}.rg i:first-child{border-radius:6px 2px 2px 6px}.rg i:nth-last-child(2){border-radius:2px 6px 6px 2px}.rg b{position:absolute;top:-4px;width:5px;height:18px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px var(--card)}
 .wb{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;text-align:center}.wb i{display:block;border-radius:3px;margin-bottom:4px}.wb span.on{color:#fff;font-weight:700}
+#tiles{grid-auto-flow:dense}.slp{grid-column:1/-1}.s3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px}.s3 .num{font-size:25px;white-space:nowrap}
+.nb{position:relative;display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;margin-top:6px;padding-top:6px}.nb button{border:0;background:none;padding:0;margin:0;min-height:0;min-width:0;height:136px;font-size:12px;line-height:20px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;position:relative}.nb i{display:block;border-radius:4px;opacity:.55}.nb .on i{opacity:1}.nb .on{color:#fff;font-weight:700}
+.l8{position:absolute;left:0;right:0;border-top:1.5px dashed #aab1c2;z-index:1;pointer-events:none}.l8 small{position:absolute;left:0;top:-17px;font-size:11px;background:var(--card);padding:0 3px;border-radius:4px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px}.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}.slp .row{font-size:14px}.slp .row b{color:#e3e5ec}
 .chk{display:flex;align-items:center;gap:12px;min-height:46px}.chk input{width:24px;height:24px;min-height:0;margin:0;flex-shrink:0;accent-color:var(--accent)}
 .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.rpe button{margin:0;padding:8px 0;min-height:44px;font-weight:600}.rpe button.sel{color:#15171f;border-color:transparent}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--accent)}
@@ -183,7 +187,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=27,VDATE='2 janvier 2027';
+const VERSION=28,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 // Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
@@ -746,6 +750,20 @@ const fullRing=(pc,c,txt,sub)=>'<div class="g"><svg viewBox="0 0 100 100" role="
 const rangeBar=(parts,f)=>'<div class="rg">'+parts.filter(p=>p[0]>0).map(p=>'<i style="flex:'+p[0].toFixed(3)+';background:'+p[1]+'"></i>').join('')+'<b style="left:'+(clamp(f,.01,.99)*100).toFixed(1)+'%"></b></div>';
 const weekBars=(days,k,col,top)=>{const t=now(),v=[...Array(7)].map((_,i)=>{const q=days.find(d=>d.id===addI(t,i-6));return q&&q[k]>0?q[k]:0}),m=Math.max(top||0,...v,1);
   return '<div class="wb">'+v.map((x,i)=>'<div><i style="height:'+(x?Math.max(3,x/m*34):2).toFixed(0)+'px;background:'+(x?col(x):'#383c46')+'"></i><span'+(i===6?' class="on"':'')+'>'+'DLMMJVS'[D(addI(t,i-6)).getDay()]+'</span></div>').join('')+'</div>'};
+// Carte sommeil : 14 nuits, couleur = score Garmin (ou durée si le score manque)
+let selNight=null;
+const nightCol=q=>q.sleepScore>0?(q.sleepScore<60?RED:q.sleepScore<80?GOLD:q.sleepScore<90?GO:ACC):q.sleepSecs<21600?RED:q.sleepSecs<25200?GOLD:GO;
+function sleepCard(days){
+  const t=now(),N=[...Array(14)].map((_,i)=>{const d=addI(t,i-13),q=days.find(x=>x.id===d);return q&&q.sleepSecs>0?q:{id:d}}),ok=N.filter(q=>q.sleepSecs);if(!ok.length)return '';
+  const c=ok.find(q=>q.id===selNight)||ok.at(-1),x=c.sleepScore,mx=Math.max(32400,...ok.map(q=>q.sleepSecs)),w=N.slice(-7).filter(q=>q.sleepSecs),bal=w.reduce((n,q)=>n+q.sleepSecs-28800,0),ws=w.filter(q=>q.sleepScore>0);
+  const cell=(v,l,k)=>'<div><div class="num"'+(k?' style="color:'+k+'"':'')+'>'+v+'</div><small>'+l+'</small></div>';
+  return '<div class="card tile slp"><div class="tt">'+icn(BLUE,'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>')+'<span>Sommeil · '+(c.id===t?'cette nuit':'nuit du '+dm(addI(c.id,-1))+' au '+dm(c.id))+'</span></div>'+
+    '<div class="s3">'+(x>0?cell(Math.round(x),'score Garmin',nightCol(c))+cell(x<60?'Faible':x<80?'Moyen':x<90?'Bon':'Excellent','qualité'):'')+cell(hm(c.sleepSecs).replace(' h ','h'),'durée')+'</div>'+
+    '<div class="nb"><div class="l8" style="bottom:'+(28800/mx*110+20).toFixed(0)+'px"><small>8 h</small></div>'+N.map(q=>{const on=q.id===c.id;return '<button'+(q.sleepSecs?' data-night="'+q.id+'"':' disabled')+(on?' class="on"':'')+' aria-label="'+long(q.id)+(q.sleepSecs?', '+hm(q.sleepSecs)+(q.sleepScore>0?', score '+Math.round(q.sleepScore):''):', pas de donnée')+'"><i style="height:'+(q.sleepSecs?(q.sleepSecs/mx*110).toFixed(0):2)+'px;background:'+(q.sleepSecs?nightCol(q):'#383c46')+'"></i>'+'DLMMJVS'[D(q.id).getDay()]+'</button>'}).join('')+'</div>'+
+    '<div class="f">'+(w.length?row('Moyenne des 7 derniers jours',hm(mean(w.map(q=>q.sleepSecs)))+(ws.length?' · '+Math.round(mean(ws.map(q=>q.sleepScore))):''))+row(bal<0?'En moins par rapport à 8 h par nuit':'En plus par rapport à 8 h par nuit',(bal<0?'−':'+')+hm(Math.abs(bal)))+(w.length<7?'<p style="margin:8px 0 0">Calculé sur '+w.length+' nuit'+(w.length>1?'s':'')+' reçue'+(w.length>1?'s':'')+'.</p>':''):'Aucune nuit reçue depuis 7 jours.')+
+    '<div class="lg"><span style="--c:'+RED+'">moins de 60</span><span style="--c:'+GOLD+'">60-79</span><span style="--c:'+GO+'">80-89</span><span style="--c:'+ACC+'">90 et plus</span></div></div></div>';
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-night]');if(b&&data){selNight=b.dataset.night;$('tiles').querySelector('.slp').outerHTML=sleepCard(data.days)}});
 function healthTiles(days,acts){
   const t=now(),S=k=>days.filter(d=>d[k]>0&&d.id<=t),when=d=>d.id===t?'':d.id===addI(t,-1)?'Mesure d\'hier':'Mesure du '+dm(d.id);
   const tile=(ic,title,body,foot)=>'<div class="card tile"><div class="tt">'+ic+'<span>'+title+'</span></div>'+body+(foot?'<div class="f">'+foot+'</div>':'')+'</div>',out=[];
@@ -771,10 +789,7 @@ function healthTiles(days,acts){
     }else out.push(tile(ic,'FC au repos','<div class="num">'+Math.round(last.restingHR)+' bpm</div>',join('Encore quelques jours pour ta norme',when(last))));
   }
   // Sommeil
-  const Z=S('sleepSecs'),sc=x=>x<21600?RED:x<25200?GOLD:BLUE;
-  if(Z.length){const l=Z.at(-1),m=Math.round(l.sleepSecs/60);out.push(tile(icn(BLUE,'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>'),'Sommeil',fullRing(l.sleepSecs/288,sc(l.sleepSecs),Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'),'sur 8 h'),weekBars(days,'sleepSecs',sc,28800)+when(l)))}
-  const Q=S('sleepScore');
-  if(Q.length){const l=Q.at(-1),x=l.sleepScore;out.push(tile(icn(BLUE,'<path d="M12 3.500l2.600 5.300 5.900.9-4.300 4.100 1 5.800-5.200-2.700-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z"/>'),'Score de sommeil',gauge([[.6,RED],[.8,GOLD],[.9,GO],[1,ACC]],x/100,String(Math.round(x)),x<60?'Faible':x<80?'Moyen':x<90?'Bon':'Excellent'),join('Moyenne 7 nuits : '+Math.round(mean(Q.filter(q=>q.id>addI(t,-7)).map(q=>q.sleepScore).concat(Q.at(-1).id>addI(t,-7)?[]:[x]))),when(l))))}
+  const sl=sleepCard(days);if(sl)out.push(sl);
   // Statut d'entraînement, calculé par l'appli
   const C=days.filter(d=>d.ctl!=null&&d.id<=t),c=C.at(-1),c14=c&&C.find(d=>d.id===addI(c.id,-14));
   if(c&&c14&&c.ctl>5){
