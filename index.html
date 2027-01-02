@@ -47,6 +47,8 @@ small{color:var(--mut)}svg{width:100%;height:110px;display:block;margin:8px 0}.s
 .evs{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:5px;font-size:14px;color:var(--mut)}.evs span{white-space:nowrap}.evs svg,.evs svg.prof{width:104px;height:26px;margin:0;flex-shrink:1}
 .ev.plan{border-color:#3d5f7c}.ev.lost{background:#17191f;color:var(--mut)}.ev.lost .n{text-decoration:line-through}.ev.race{border-color:var(--red)}.ev.hl{outline:2px solid var(--accent)}
 .ev.free{background:none;border-style:dashed;min-height:52px;color:var(--mut)}.ev.free>summary{min-height:26px;display:flex;align-items:center;justify-content:space-between}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hd h1{margin:0}.hd button{width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:var(--card);color:var(--accent);flex-shrink:0}.hd svg{width:22px;height:22px;margin:auto}
+@keyframes spin{to{transform:rotate(360deg)}}.hd .spin svg{animation:spin 1s linear infinite}
 .chk{display:flex;align-items:center;gap:12px;min-height:46px}.chk input{width:24px;height:24px;min-height:0;margin:0;flex-shrink:0;accent-color:var(--accent)}
 .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.rpe button{margin:0;padding:8px 0;min-height:44px;font-weight:600}.rpe button.sel{color:#15171f;border-color:transparent}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--accent)}
@@ -74,7 +76,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </head>
 <body>
 <section id="p0" class="on">
-<h1>Rest or Train ?</h1>
+<div class="hd"><h1>Rest or Train ?</h1><button id="reload" aria-label="Recharger la page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v4.5h-4.5"/></svg></button></div>
 <div class="cols"><div>
 <div id="today" class="card">Ajoute ta clé dans l'onglet Réglages.</div>
 <div id="session"></div>
@@ -160,7 +162,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 <label>Restaurer<textarea id="rst" rows="2" placeholder="Colle ta sauvegarde ici"></textarea></label>
 <button id="rstb">Restaurer</button><div id="rstm"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 17</small></div>
+<button id="wipe">Tout effacer de cet appareil</button><small>Version 18</small></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Calendrier</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
@@ -779,8 +781,10 @@ function render(){
   showWeek();showSeason();showBilan();
 }
 let busy=false,lastLoad=0;
+const spin=on=>$('reload').className=on?'spin':'';
+$('reload').onclick=()=>{spin(1);location.reload()};
 async function load(){
-  render();if(!key||busy)return;busy=true;lastLoad=Date.now();
+  render();if(!key||busy)return;busy=true;lastLoad=Date.now();spin(1);
   if(!data)$('today').textContent='Chargement…';
   $('sync').textContent='Mise à jour…';
   try{
@@ -797,7 +801,7 @@ async function load(){
     try{await loadCurves();showCurve();showStats();coach()}catch(e){showCurve(e.message)}
     await autoBilan();
   }catch(e){const m='Erreur : '+e.message;$('sync').textContent=m+(data?' · données précédentes affichées':'');if(!data)$('today').textContent=m}
-  busy=false;
+  busy=false;spin(0);
 }
 // Bloque le zoom à deux doigts (Safari ignore user-scalable)
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
