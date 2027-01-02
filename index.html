@@ -176,10 +176,10 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </div>
 </div><div>
 <div class="card"><b>Zones de puissance</b><div id="pz"></div></div>
-<div class="card" id="pushc"><b>Notification du matin</b>
+<div class="card" id="pushc"><b>Notifications</b>
 <p id="pst" style="margin:6px 0"></p>
 <div id="pon" hidden><button id="pbtn" class="primary">1. Autoriser et tester</button></div>
-<div id="pcfg" hidden><label>Pas avant<input id="ptime" type="time"></label>
+<div id="pcfg" hidden><label>Le matin, pas avant<input id="ptime" type="time"></label>
 <button id="pcopy" class="primary">2. Copier le code secret</button>
 <small>Ce code contient ta clé intervals.icu. Colle-le uniquement dans le secret <b>VELO_NOTIF</b> du dépôt privé velo-notif, jamais dans un chat ou une note.</small>
 <p><a href="https://github.com/ThibautLM/velo-notif/settings/secrets/actions/new" target="_blank" rel="noopener">3. Ouvrir la page du secret sur GitHub</a></p>
@@ -194,7 +194,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=31,VDATE='2 janvier 2027';
+const VERSION=32,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -555,6 +555,12 @@ function bilanHTML(a,o,err){
   if(tired())h+='<p class="warn">Tes dernières sorties te semblent trop dures : les séances intenses sont allégées.</p>';
   return h+(o?nextTxt(o):'')+'<div id="rmsg"></div>'}
 let bilanId=null;
+// Sortie demandée depuis une notification (adresse #bilan=… ou message du service worker)
+let wantBilan=(/^#bilan=(\w{1,30})$/.exec(location.hash)||[])[1]||null;if(wantBilan)history.replaceState(null,'',location.pathname);
+function openBilan(){
+  if(!wantBilan||!rideById(wantBilan))return false;
+  bilanId=String(rideById(wantBilan).id);wantBilan=null;document.querySelector('nav button').click();showBilan();$('bilan').scrollIntoView({block:'start'});return true}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const b=e.data&&e.data.bilan;if(!/^\w{1,30}$/.test(b||''))return;wantBilan=b;if(!openBilan())load()});
 function showBilan(){
   if(!data)return;
   const l=data.acts.filter(a=>isBike(a)&&a.id).sort((x,y)=>y.start_date_local.localeCompare(x.start_date_local));
@@ -902,7 +908,7 @@ async function load(){
     days.sort((a,b)=>a.id.localeCompare(b.id));
     remoteRaces=ev.filter(e=>/^RACE_[ABC]$/.test(e.category)).map(e=>({n:e.name||'Course',d:e.start_date_local.slice(0,10),p:e.category.slice(-1),km:e.distance?Math.round(e.distance/1000):0,up:0}));
     data={days,acts:acts.filter(a=>a.start_date_local)};store.set('cache',JSON.stringify(data));
-    bilanId=null;render();$('sync').textContent='À jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    bilanId=null;render();openBilan();$('sync').textContent='À jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     try{await loadCurves();showCurve();showStats();coach()}catch(e){showCurve(e.message)}
     await autoBilan();
   }catch(e){const m='Erreur : '+e.message;$('sync').textContent=m+(data?' · données précédentes affichées':'');if(!data)$('today').textContent=m}
@@ -1017,7 +1023,7 @@ async function pushUI(){
     await pushPrep();const s=await pushSub();$('ptime').value=pushKey.time||'07:00';
     if(Notification.permission==='denied')return say('Notifications refusées. Autorise-les dans Réglages iPhone, Notifications, puis reviens ici.');
     if(s&&Notification.permission==='granted'){say('Autorisées sur cet appareil.');$('pcfg').hidden=false}
-    else{say('Ta récupération et la séance du jour, chaque matin.');$('pon').hidden=false}
+    else{say('Ta récupération chaque matin, et ton bilan après chaque sortie vélo.');$('pon').hidden=false}
   }catch(e){say('Notifications indisponibles : '+e.message)}
 }
 const pushTest=()=>pushReg.showNotification('Rest or Train',{body:'Les notifications marchent sur cet appareil.',icon:'icon-3.png',tag:'test'});
@@ -1031,7 +1037,7 @@ $('pcopy').onclick=async()=>{
   const sub=await pushSub();if(!sub)return pushUI();if(!key)return void($('pst').textContent='Ajoute d\'abord ta clé intervals.icu.');
   const ok=await copyTxt(JSON.stringify({velo:1,key,sub:sub.toJSON(),pub:pushKey.pub,priv:pushKey.priv,time:pushKey.time||'07:00'}));
   $('pcopy').textContent=ok?'✓ Copié, colle-le dans GitHub':'Copie impossible';setTimeout(()=>$('pcopy').textContent='2. Copier le code secret',5000)};
-$('poff').onclick=async()=>{if(!confirm('Désactiver la notification du matin sur cet appareil ?'))return;const x=await pushSub();if(x)await x.unsubscribe();store.del('push');pushKey=null;pushUI()};
+$('poff').onclick=async()=>{if(!confirm('Désactiver les notifications sur cet appareil ?'))return;const x=await pushSub();if(x)await x.unsubscribe();store.del('push');pushKey=null;pushUI()};
 
 /* ---------- Sauvegarde ---------- */
 $('bkp').onclick=async()=>{const o={};Object.entries(ov).forEach(([d,v])=>{if(typeof v==='string')o[d]=v});
