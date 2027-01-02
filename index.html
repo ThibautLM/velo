@@ -181,14 +181,10 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 <div id="pon" hidden><button id="pbtn" class="primary">1. Autoriser et tester</button></div>
 <div id="pcfg" hidden><label>Pas avant<input id="ptime" type="time"></label>
 <button id="pcopy" class="primary">2. Copier le code secret</button>
-<small>Ce code contient ta clé intervals.icu. Colle-le uniquement dans le secret <b>VELO_NOTIF</b> de ton dépôt GitHub privé, jamais dans un chat ou une note.</small>
+<small>Ce code contient ta clé intervals.icu. Colle-le uniquement dans le secret <b>VELO_NOTIF</b> du dépôt privé velo-notif, jamais dans un chat ou une note.</small>
+<p><a href="https://github.com/ThibautLM/velo-notif/settings/secrets/actions/new" target="_blank" rel="noopener">3. Ouvrir la page du secret sur GitHub</a></p>
 <button id="ptest">Refaire un test</button><button id="poff">Désactiver</button></div></div>
-<div class="card" id="natc" hidden><b>Appli iPhone</b>
-<label class="chk"><input id="nlock" type="checkbox">Verrouiller avec Face ID</label>
-<label class="chk"><input id="nnotif" type="checkbox">Notification de la séance le matin</label>
-<label>Heure<input id="ntime" type="time"></label>
-<small id="nexp"></small></div>
-<div class="card"><b>Sauvegarde</b><br><small>Pour passer sur un autre téléphone ou dans l'appli iPhone. Contient FTP, disponibilités, courses, ressentis et séances changées, jamais la clé. Les séances de Claude ne sont pas incluses.</small>
+<div class="card"><b>Sauvegarde</b><br><small>Pour changer de téléphone ou réinstaller l'icône. Contient FTP, disponibilités, courses, ressentis et séances changées, jamais la clé. Les séances de Claude ne sont pas incluses.</small>
 <button id="bkp">Copier ma sauvegarde</button>
 <label>Restaurer<textarea id="rst" rows="2" placeholder="Colle ta sauvegarde ici"></textarea></label>
 <button id="rstb">Restaurer</button><div id="rstm"></div></div>
@@ -198,13 +194,10 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=30,VDATE='2 janvier 2027';
+const VERSION=31,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
-// Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
-const NAT=window.__velo&&window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.velo?window.__velo:null;
-const nat=m=>{if(NAT)webkit.messageHandlers.velo.postMessage(m)};
-const store={get(k){if(NAT&&k==='key')return NAT.key;try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){if(NAT&&k==='key'){NAT.key=v;nat({t:'key',v});return}try{localStorage.setItem(k,v)}catch(e){}},del(k){if(NAT&&k==='key'){NAT.key='';nat({t:'key',v:''});return}try{localStorage.removeItem(k)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const json=(k,d)=>{try{return JSON.parse(store.get(k))||d}catch(e){return d}};
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const D=s=>new Date(s+'T12:00');
@@ -700,7 +693,6 @@ $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 
 /* ---------- Saison ---------- */
 function showSeason(){
-  natPlan();
   const t=now(),R=allRaces(),nx=R.filter(r=>r.d>=t),goal=nx.find(r=>r.p==='A')||nx[0];
   const weeks=clamp(goal?Math.ceil(gap(baseMon(),goal.d)/7)+2:12,8,40),W0=[...Array(weeks)].map((_,i)=>addI(baseMon(),i*7));
   const gen=W0.map(m=>genWeek(m)),L=gen.map(w=>w.reduce((a,s)=>a+s.load,0)),mx=Math.max(1,...L);
@@ -1006,7 +998,7 @@ $('readans').onclick=()=>{
 };
 
 /* ---------- Notifications ---------- */
-const PUSH_OK=!NAT&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const STAND=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 let pushReg=null,pushKey=null;
 const pushSub=async()=>{if(!PUSH_OK)return null;const r=pushReg||await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null};
@@ -1020,7 +1012,6 @@ async function pushPrep(){
 }
 async function pushUI(){
   const say=x=>$('pst').textContent=x;$('pon').hidden=$('pcfg').hidden=true;
-  if(NAT){$('pushc').hidden=true;return}
   if(!PUSH_OK)return say(STAND?'Cet appareil ne permet pas les notifications web. Il faut iOS 16.4 ou plus récent.':'Ouvre l\'appli depuis l\'icône de l\'écran d\'accueil : les notifications ne marchent pas dans un onglet Safari.');
   try{
     await pushPrep();const s=await pushSub();$('ptime').value=pushKey.time||'07:00';
@@ -1042,23 +1033,7 @@ $('pcopy').onclick=async()=>{
   $('pcopy').textContent=ok?'✓ Copié, colle-le dans GitHub':'Copie impossible';setTimeout(()=>$('pcopy').textContent='2. Copier le code secret',5000)};
 $('poff').onclick=async()=>{if(!confirm('Désactiver la notification du matin sur cet appareil ?'))return;const x=await pushSub();if(x)await x.unsubscribe();store.del('push');pushKey=null;pushUI()};
 
-/* ---------- Appli iPhone et sauvegarde ---------- */
-function natPlan(){
-  if(!NAT)return;const t=now(),it=[];
-  for(let i=0;i<3;i++)genWeek(addI(baseMon(),i*7)).forEach(s=>{if(s.date>=t&&!s.rest&&it.length<30)it.push({date:s.date,title:s.race?'🏁 '+s.name:s.name,body:s.race?'Bonne course !':hm(s.min*60)+' prévues. Ouvre l\'appli pour voir ton score du jour.'})});
-  nat({t:'plan',items:it});
-}
-if(NAT){
-  $('natc').hidden=false;$('nlock').checked=!!NAT.lock;$('nnotif').checked=!!NAT.notif;
-  $('ntime').value=String(Math.floor(NAT.minutes/60)).padStart(2,'0')+':'+String(NAT.minutes%60).padStart(2,'0');
-  $('nexp').textContent=NAT.expires?'Appli valable jusqu\'au '+new Date(NAT.expires).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Renouvelle-la avant dans AltStore.':'';
-  const sendN=()=>{const [h,m]=($('ntime').value||'07:00').split(':').map(Number);nat({t:'notif',v:$('nnotif').checked,minutes:h*60+m})};
-  $('nlock').onchange=()=>nat({t:'lock',v:$('nlock').checked});$('nnotif').onchange=sendN;$('ntime').onchange=()=>{if($('nnotif').checked)sendN()};
-  window.veloNative=(k,v)=>{
-    if(k==='lock')$('nlock').checked=v;
-    if(k==='notif'){if($('nnotif').checked&&!v)$('nexp').textContent='Autorise les notifications dans Réglages iPhone > Rest or Train.';$('nnotif').checked=v}
-    if(k==='key'&&!v)$('sync').textContent='La clé n\'a pas pu être enregistrée dans le trousseau.'};
-}
+/* ---------- Sauvegarde ---------- */
 $('bkp').onclick=async()=>{const o={};Object.entries(ov).forEach(([d,v])=>{if(typeof v==='string')o[d]=v});
   const ok=await copyTxt(JSON.stringify({velo:1,ftp,avail,races,ov:o,rpe:rpeL}));$('bkp').textContent=ok?'✓ Sauvegarde copiée':'Copie impossible';setTimeout(()=>$('bkp').textContent='Copier ma sauvegarde',4000)};
 $('rstb').onclick=()=>{
