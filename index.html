@@ -143,7 +143,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 <label>Date<input id="rdate" type="date"></label>
 <div class="grid"><label>Distance (km)<input id="rkm" type="number" inputmode="decimal"></label><label>Dénivelé (m)<input id="rup" type="number" inputmode="numeric"></label></div>
 <label>Importance<select id="rprio"><option value="A">A · objectif, affûtage complet</option><option value="B">B · importante, veille allégée</option><option value="C">C · entraînement</option></select></label>
-<button id="radd" class="primary">Ajouter la course</button></div>
+<button id="radd" class="primary">Ajouter la course</button><small id="rmsgs" role="status"></small><p style="margin-bottom:0"><small>Tes courses sont enregistrées dans ton calendrier intervals.icu : tu les retrouves après une réinstallation, et tu peux aussi les ajouter là-bas.</small></p></div>
 </div></div>
 </section>
 <section id="p3">
@@ -194,7 +194,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=33,VDATE='2 janvier 2027';
+const VERSION=34,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -222,7 +222,7 @@ const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 let key=store.get('key')||'', ftp=+store.get('ftp')||200;
 let avail=json('avail',[0,75,75,75,0,180,60]), races=json('races',[]), ov=json('ov',{});
 let plog=json('plog',{}), res=json('res',{}), rpeL=json('rpe',{});
-let data=json('cache',null), remoteRaces=[], curves=null, state=null, weekOff=0;
+let data=json('cache',null), remoteRaces=json('rraces',[]), curves=null, state=null, weekOff=0;
 
 async function api(path,opt={}){
   const r=await fetch('https://intervals.icu/api/v1/'+(path[0]==='/'?path.slice(1):'athlete/0/'+path),{...opt,headers:{Authorization:'Basic '+btoa('API_KEY:'+key),'Content-Type':'application/json'}});
@@ -306,7 +306,7 @@ function prof(parts){const f=flat(parts),t=dur(parts);let x=0;
 
 /* ---------- Plan de saison ---------- */
 const START='2027-01-04';
-const allRaces=()=>{const m=races.map(r=>({p:'A',...r}));remoteRaces.forEach(r=>{if(!m.some(x=>x.d===r.d))m.push(r)});return m.sort((a,b)=>a.d.localeCompare(b.d))};
+const allRaces=()=>{const m=[...remoteRaces];races.forEach((r,i)=>{if(!m.some(x=>x.d===r.d))m.push({p:'A',...r,loc:i})});return m.sort((a,b)=>a.d.localeCompare(b.d))};
 function phase(mon){
   const idx=Math.round(gap(START,mon)/7),A=allRaces().filter(r=>r.p==='A');
   const nx=A.find(r=>r.d>=mon),n=nx?Math.round(gap(mon,mondayOf(nx.d))/7):99;
@@ -717,10 +717,36 @@ function showSeason(){
   $('next').innerHTML=goal?(()=>{const e=estimate(goal),f=fut[goal.d];return '<div class="card"><div class="lab">'+(goal.p==='A'?'Prochain objectif':'Prochaine course')+'</div><div class="val">'+(gap(t,goal.d)?'J-'+gap(t,goal.d):'Aujourd\'hui')+'</div>'+esc(goal.n)+' · '+long(goal.d,1)+
     (f?row('Forme prévue',Math.round(f.c))+row('Fraîcheur prévue',(f.c-f.a>0?'+':'')+Math.round(f.c-f.a)):'')+
     (e?row('Temps estimé',hm(e.h*3600))+row('Puissance à tenir',e.w+' W')+row('Dans les montées',e.climb+' W')+'<small>Estimation seul, sans vent ni aspiration, avec ta FTP actuelle.</small>':'<br><small>Ajoute distance et dénivelé pour estimer ton temps.</small>')+'</div>'})():'<div class="card">Ajoute ta prochaine course : tout le plan se cale dessus.</div>';
-  $('races').innerHTML=R.map(r=>{const i=races.findIndex(x=>x.d===r.d&&x.n===r.n);return '<div class="row" style="align-items:center"><span>'+esc(r.p)+' · '+esc(r.n)+'<br><small>'+long(r.d,1)+(r.km?' · '+r.km+' km':'')+(r.up?' · '+r.up+' m D+':'')+'</small></span>'+(i<0?'<small>intervals.icu</small>':'<button data-i="'+i+'" style="width:auto">Retirer</button>')+'</div>'}).join('');
+  const wait=R.filter(r=>r.loc!=null);
+  $('races').innerHTML=R.filter(r=>r.d>=t).map(r=>'<div class="row" style="align-items:center"><span>'+esc(r.p)+' · '+esc(r.n)+'<br><small>'+long(r.d,1)+(r.km?' · '+r.km+' km':'')+(r.up?' · '+r.up+' m D+':'')+(r.loc!=null?'<br><span class="warn">Seulement sur ce téléphone</span>':'')+'</small></span><button '+(r.loc!=null?'data-i="'+r.loc+'"':'data-rid="'+esc(r.id)+'"')+' style="width:auto">Retirer</button></div>').join('')+
+    (wait.length&&key?'<button id="rsync">Mettre '+(wait.length>1?'ces '+wait.length+' courses':'cette course')+' sur intervals.icu</button>':'');
 }
-$('radd').onclick=()=>{const d=$('rdate').value;if(!d)return;races.push({n:$('rname').value.trim()||'Course',d,p:$('rprio').value,km:+$('rkm').value||0,up:+$('rup').value||0});['rname','rdate','rkm','rup'].forEach(i=>$(i).value='');saveRaces()};
-$('races').onclick=e=>{const i=e.target.dataset.i;if(i!=null){races.splice(+i,1);saveRaces()}};
+// Les courses vivent dans le calendrier intervals.icu (catégories RACE_A, B, C)
+const raceBody=r=>({category:'RACE_'+r.p,type:'Ride',name:r.n,start_date_local:r.d+'T00:00:00',...(r.km?{distance:r.km*1000}:{}),description:[r.km&&'Distance : '+r.km+' km',r.up&&'D+ : '+r.up+' m'].filter(Boolean).join('\n')});
+function raceFrom(e){
+  const t=String(e.description||''),num=m=>m?+m[1].replace(/[\s\u202f\u00a0]/g,'').replace(',','.')||0:0;
+  return {id:e.id,n:String(e.name||'Course').slice(0,80),d:String(e.start_date_local).slice(0,10),p:e.category.slice(-1),
+    km:clamp(Math.round(e.distance>0?e.distance/1000:num(/distance\s*:?\s*([\d\s\u202f\u00a0.,]+?)\s*km/i.exec(t))),0,2000),up:clamp(Math.round(num(/D\+\s*:?\s*([\d\s\u202f\u00a0]+)/i.exec(t))),0,40000)}}
+const rsay=x=>$('rmsgs').textContent=x;
+async function pushRace(r){const e=await api('events',{method:'POST',body:JSON.stringify(raceBody({p:'A',...r}))});if(!e||e.id==null)throw new Error('réponse inattendue');remoteRaces.push({...raceFrom({...raceBody({p:'A',...r}),id:e.id})});store.set('rraces',JSON.stringify(remoteRaces))}
+$('radd').onclick=async()=>{
+  const d=$('rdate').value;if(!d)return rsay('Choisis une date.');
+  if(allRaces().some(x=>x.d===d))return rsay('Il y a déjà une course ce jour-là.');
+  const r={n:$('rname').value.trim().slice(0,80)||'Course',d,p:$('rprio').value,km:clamp(+$('rkm').value||0,0,2000),up:clamp(Math.round(+$('rup').value||0),0,40000)};
+  $('radd').disabled=true;
+  try{if(!key)throw new Error('ajoute d\'abord ta clé');rsay('Enregistrement…');await pushRace(r);rsay('✓ Course ajoutée sur intervals.icu.')}
+  catch(e){races.push(r);rsay('Gardée sur ce téléphone seulement : '+e.message)}
+  $('radd').disabled=false;['rname','rdate','rkm','rup'].forEach(i=>$(i).value='');saveRaces()};
+$('races').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.i!=null){if(!confirm('Retirer cette course ?'))return;races.splice(+b.dataset.i,1);rsay('Course retirée.');return saveRaces()}
+  if(b.dataset.rid!=null){
+    const r=remoteRaces.find(x=>String(x.id)===b.dataset.rid);if(!r||!confirm('Supprimer « '+r.n+' » de l\'appli et de ton calendrier intervals.icu ?'))return;
+    b.disabled=true;try{await api('events/'+encodeURIComponent(r.id),{method:'DELETE'});remoteRaces=remoteRaces.filter(x=>x!==r);store.set('rraces',JSON.stringify(remoteRaces));races=races.filter(x=>x.d!==r.d);rsay('Course supprimée.');saveRaces()}
+    catch(x){b.disabled=false;rsay('Suppression impossible : '+x.message)}return}
+  if(b.id==='rsync'){
+    b.disabled=true;let n=0;try{for(const r of allRaces().filter(x=>x.loc!=null)){const {loc,...q}=r;await pushRace(q);races=races.filter(x=>x.d!==q.d);n++}rsay('✓ '+n+(n>1?' courses ajoutées':' course ajoutée')+' sur intervals.icu.')}
+    catch(x){rsay('Arrêt après '+n+' : '+x.message)}saveRaces()}};
 const saveRaces=()=>{store.set('races',JSON.stringify(races));showWeek();showSeason()};
 
 /* ---------- Coach ---------- */
@@ -904,9 +930,9 @@ async function load(){
     const [days,acts,ev]=await Promise.all([
       api('wellness?oldest='+addI(t,-120)+'&newest='+t),
       api(q(addI(t,-365))+'&fields='+F).catch(()=>api(q(addI(t,-90)))),
-      api('events?oldest='+t+'&newest='+addI(t,365)).catch(()=>[])]);
+      api('events?oldest='+addI(t,-60)+'&newest='+addI(t,365)).catch(()=>null)]);
     days.sort((a,b)=>a.id.localeCompare(b.id));
-    remoteRaces=ev.filter(e=>/^RACE_[ABC]$/.test(e.category)).map(e=>({n:e.name||'Course',d:e.start_date_local.slice(0,10),p:e.category.slice(-1),km:e.distance?Math.round(e.distance/1000):0,up:0}));
+    if(ev){remoteRaces=ev.filter(e=>/^RACE_[ABC]$/.test(e.category)&&e.start_date_local).map(raceFrom);store.set('rraces',JSON.stringify(remoteRaces))}
     data={days,acts:acts.filter(a=>a.start_date_local)};store.set('cache',JSON.stringify(data));
     bilanId=null;render();openBilan();$('sync').textContent='À jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     try{await loadCurves();showCurve();showStats();coach()}catch(e){showCurve(e.message)}
@@ -1067,7 +1093,7 @@ async function checkVer(){
 }
 $('avail').innerHTML=DAYS.map((d,i)=>'<label>'+d+'<input id="av'+i+'" type="number" inputmode="numeric" min="0" max="480" value="'+(+avail[i]||0)+'"></label>').join('');
 $('save').onclick=()=>{const k=$('key').value.trim();if(k!==key){data=null;curves=null;store.del('cache')}key=k;ftp=clamp(+$('ftp').value||200,80,600);avail=DAYS.map((_,i)=>clamp(Math.round(+$('av'+i).value||0),0,480));store.set('key',key);store.set('ftp',ftp);store.set('avail',JSON.stringify(avail));document.querySelector('nav button').click();load()};
-$('wipe').onclick=()=>{if(!confirm('Effacer la clé, les courses, les réglages et les données de cet appareil ?'))return;['key','ftp','avail','races','ov','sent','cache','plog','res','rpe','push'].forEach(store.del);pushSub().then(x=>x&&x.unsubscribe()).catch(()=>{}).finally(()=>location.reload())};
+$('wipe').onclick=()=>{if(!confirm('Effacer la clé, les courses, les réglages et les données de cet appareil ?'))return;['key','ftp','avail','races','ov','sent','cache','plog','res','rpe','push','rraces'].forEach(store.del);pushSub().then(x=>x&&x.unsubscribe()).catch(()=>{}).finally(()=>location.reload())};
 document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{b.parentNode.style.setProperty('--i',i);all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0);if(i===1)showHeat(true);if(i===4){checkVer();pushUI()}});
 $('key').value=key;$('ftp').value=ftp;load();
 </script>
