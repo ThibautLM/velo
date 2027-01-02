@@ -79,6 +79,7 @@ a{color:var(--accent)}
 /* Barre flottante : pastille translucide, icônes seules */
 nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 12px));width:min(350px,calc(100% - 36px));display:flex;gap:2px;padding:5px;border-radius:99px;background:rgba(34,37,47,.72);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 28px rgba(0,0,0,.45)}
 nav button{border:0;background:none;color:#c9cedb;padding:0;margin:0;min-height:50px;border-radius:99px;display:flex;align-items:center;justify-content:center}nav button.on{color:var(--accent)}
+.kb nav{display:none}
 nav button{position:relative;transition:color .25s}nav button svg{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}nav button.on svg{transform:scale(1.12)}nav button:active svg{transform:scale(.9)}
 /* Pastille qui glisse vers l'onglet choisi (--i = numéro de l'onglet) */
 nav::before{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 18px)/5);border-radius:99px;background:rgba(255,255,255,.12);transform:translateX(calc(var(--i,0)*(100% + 2px)));transition:transform .38s cubic-bezier(.3,1.25,.5,1)}
@@ -194,7 +195,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=34,VDATE='2 janvier 2027';
+const VERSION=35,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -940,6 +941,13 @@ async function load(){
   }catch(e){const m='Erreur : '+e.message;$('sync').textContent=m+(data?' · données précédentes affichées':'');if(!data)$('today').textContent=m}
   busy=false;spin(0);
 }
+// Clavier : la barre se cache pendant la saisie. À la fermeture, Safari peut garder l'ancien décalage de l'écran :
+// un défilement d'un pixel l'oblige à recalculer la position des éléments fixes.
+const typing=()=>{const a=document.activeElement;return !!a&&a.matches('input:not([type=checkbox]),textarea,select')};
+function settle(){if(typing())return;const y=scrollY;scrollTo(0,y>0?y-1:1);requestAnimationFrame(()=>{scrollTo(0,y);document.body.classList.remove('kb')})}
+document.addEventListener('focusin',()=>{if(typing())document.body.classList.add('kb')});
+document.addEventListener('focusout',()=>{setTimeout(settle,120);setTimeout(settle,450)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!typing())setTimeout(settle,60)});
 // Bloque le zoom à deux doigts (Safari ignore user-scalable)
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 // Bloque le zoom par double tape ; un bouton touché deux fois vite reçoit quand même ses deux appuis
