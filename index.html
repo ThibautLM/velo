@@ -16,7 +16,7 @@
 :root{--bg:#15171f;--card:#1c1e26;--line:#30343f;--mut:#9aa0b0;--accent:#4db8ff;--gold:#d3b574;--blue:#a98bf5;--red:#e58a86}
 *{box-sizing:border-box;touch-action:inherit}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#e3e5ec;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 64px)}
+body{font:16px -apple-system,system-ui,sans-serif;margin:0 auto;max-width:520px;background:var(--bg);color:#e3e5ec;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 84px)}
 h1{font-size:24px;margin:4px 0 12px}h2{font-size:13px;margin:24px 4px 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}.grid>div{min-width:0}
@@ -49,7 +49,7 @@ small{color:var(--mut)}svg{width:100%;height:110px;display:block;margin:8px 0}.s
 .ev.free{background:none;border-style:dashed;min-height:52px;color:var(--mut)}.ev.free>summary{min-height:26px;display:flex;align-items:center;justify-content:space-between}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hd h1{margin:0}.hd button{width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:var(--card);color:var(--accent);flex-shrink:0}.hd svg{width:22px;height:22px;margin:auto}
 @keyframes spin{to{transform:rotate(360deg)}}.hd .spin svg{animation:spin 1s linear infinite}
-nav svg{width:24px;height:24px;margin:0 auto}
+nav svg{width:26px;height:26px;margin:0}
 .chk{display:flex;align-items:center;gap:12px;min-height:46px}.chk input{width:24px;height:24px;min-height:0;margin:0;flex-shrink:0;accent-color:var(--accent)}
 .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.rpe button{margin:0;padding:8px 0;min-height:44px;font-weight:600}.rpe button.sel{color:#15171f;border-color:transparent}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--accent)}
@@ -59,20 +59,21 @@ summary{cursor:pointer;color:var(--accent);padding:10px 0 2px;min-height:40px}
 details.act{border-top:1px solid var(--line);padding:4px 0}details.act:first-child{border:0}
 details.act summary{color:inherit;list-style:none;display:flex;justify-content:space-between;gap:10px}details.act summary b{flex-shrink:0}
 a{color:var(--accent)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#1c1e26;border-top:1px solid var(--line);padding:2px 4px max(2px,calc(env(safe-area-inset-bottom) - 16px))}
-nav button{border:0;background:none;color:var(--mut);padding:8px 0;margin:0;min-height:44px;font-size:13px}nav button.on{color:var(--accent);font-weight:700}
+/* Barre flottante : pastille translucide, icônes seules */
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:max(12px,calc(env(safe-area-inset-bottom) - 12px));width:min(350px,calc(100% - 36px));display:flex;gap:2px;padding:5px;border-radius:99px;background:rgba(34,37,47,.72);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+nav button{border:0;background:none;color:#c9cedb;padding:0;margin:0;min-height:50px;border-radius:99px;display:flex;align-items:center;justify-content:center}nav button.on{color:var(--accent);background:rgba(255,255,255,.1)}
 section{display:none}section.on{display:block}
 /* Écran large : paysage 16:9, tablette, ordinateur */
 @media (min-width:640px){
-body{max-width:1500px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 108px)}
-nav{right:auto;top:0;width:calc(env(safe-area-inset-left) + 92px);flex-direction:column;justify-content:center;gap:4px;border-top:0;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px)}
-nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e39}
+body{max-width:1500px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 20px) calc(env(safe-area-inset-left) + 98px)}
+nav{left:calc(env(safe-area-inset-left) + 16px);top:50%;bottom:auto;transform:translateY(-50%);width:62px;flex-direction:column}
+nav button{min-height:0;height:50px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
 .cols>div>h2:first-child,.cols>div>.card:first-child,.cols>div>div:first-child>.card{margin-top:0}
 #week{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 24px;align-items:start}
 #earlier,#later{max-width:420px;display:block;margin:10px auto}
 }
-@media (min-width:1000px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}svg{height:150px}nav svg{height:24px}.hd svg{height:22px}.rings svg{height:auto}.strip svg{height:34px}svg.prof{height:60px}}
+@media (min-width:1000px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}svg{height:150px}nav svg{height:26px}.hd svg{height:22px}.rings svg{height:auto}.strip svg{height:34px}svg.prof{height:60px}}
 </style>
 </head>
 <body>
@@ -167,9 +168,9 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 <button id="wipe">Tout effacer de cet appareil</button></div>
 </div></div>
 </section>
-<nav><button class="on">Jour</button><button>Calendrier</button><button>Saison</button><button>Stats</button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
+<nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=20,VDATE='2 janvier 2027';
+const VERSION=21,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 // Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
