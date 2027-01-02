@@ -51,6 +51,7 @@ small{color:var(--mut)}svg{width:100%;height:110px;display:block;margin:8px 0}.s
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hd h1{margin:0}.hd button{width:44px;height:44px;min-height:0;padding:0;margin:0;border-radius:50%;background:var(--card);color:var(--accent);flex-shrink:0}.hd svg{width:22px;height:22px;margin:auto}
 @keyframes spin{to{transform:rotate(360deg)}}.hd .spin svg{animation:spin 1s linear infinite}
 nav svg{width:26px;height:26px;margin:0}
+.ax{position:relative}.ax>small{position:absolute;right:0;top:-2px;font-size:11px}.ax>small+small{top:auto;bottom:0}
 .chk{display:flex;align-items:center;gap:12px;min-height:46px}.chk input{width:24px;height:24px;min-height:0;margin:0;flex-shrink:0;accent-color:var(--accent)}
 .rpe{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.rpe button{margin:0;padding:8px 0;min-height:44px;font-weight:600}.rpe button.sel{color:#15171f;border-color:transparent}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--accent)}
@@ -175,7 +176,7 @@ nav button{min-height:0;height:50px}nav::before{right:5px;bottom:auto;width:auto
 </section>
 <nav><button class="on" aria-label="Jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M8.5 12.2l2.5 2.5 4.6-5"/></svg></button><button aria-label="Calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></button><button aria-label="Saison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19.5l6.5-11 4 6.5 2.5-3.8 6 8.3z"/><path d="M9 8.500V3.500l4 1.700-4 1.700"/></svg></button><button aria-label="Stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg></button><button aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.4 5.0L10.6 2.1L13.4 2.1L13.6 5.0L15.8 5.9L18.0 4.0L20.0 6.0L18.1 8.2L19.0 10.4L21.9 10.6L21.9 13.4L19.0 13.6L18.1 15.8L20.0 18.0L18.0 20.0L15.8 18.1L13.6 19.0L13.4 21.9L10.6 21.9L10.4 19.0L8.2 18.1L6.0 20.0L4.0 18.0L5.9 15.8L5.0 13.6L2.1 13.4L2.1 10.6L5.0 10.4L5.9 8.2L4.0 6.0L6.0 4.0L8.2 5.9Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></nav>
 <script>
-const VERSION=25,VDATE='2 janvier 2027';
+const VERSION=26,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 // Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
@@ -220,10 +221,10 @@ function bars(vals,color,labels){
   return '<svg viewBox="0 0 300 100" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect x="'+(i*w+1.5)+'" y="'+(98-v/max*96)+'" width="'+Math.max(1,w-3)+'" height="'+(v/max*96+2)+'" rx="2" fill="'+(typeof color==='function'?color(i):color)+'"/>').join('')+'</svg>'+(labels?'<div class="row" style="margin-top:0"><small>'+labels[0]+'</small><small>'+labels[1]+'</small></div>':'');
 }
 // series : [{v:[[x,y]],c,dash}] · marks : [[x,couleur]]
-function lines(series,marks=[],band){
+function lines(series,marks=[],band,range){
   const all=series.flatMap(s=>s.v);if(all.length<2)return '';
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]).concat(band||[]);
-  const x0=Math.min(...xs),x1=Math.max(...xs),pad=(Math.max(...ys)-Math.min(...ys))*.08||1,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const x0=Math.min(...xs),x1=Math.max(...xs),pad=(Math.max(...ys)-Math.min(...ys))*.08||1,y0=range?range[0]:Math.min(...ys)-pad,y1=range?range[1]:Math.max(...ys)+pad;
   const X=x=>((x-x0)/(x1-x0||1)*300).toFixed(1),Y=y=>(100-(y-y0)/(y1-y0)*100).toFixed(1);
   return '<svg viewBox="0 0 300 100" preserveAspectRatio="none">'+(band?'<rect x="0" width="300" y="'+Y(band[1])+'" height="'+(Y(band[0])-Y(band[1]))+'" fill="#4db8ff33"/>':'')+
     marks.map(m=>'<line x1="'+X(m[0])+'" x2="'+X(m[0])+'" y1="0" y2="100" stroke="'+m[1]+'" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>').join('')+
@@ -741,7 +742,11 @@ function showStats(){
   // FTP
   const e=days.map(d=>{const s=(d.sportInfo||[]).find(i=>i.type==='Ride');return s&&s.eftp>0?[x(d.id),s.eftp]:null}).filter(Boolean),p=p20(),kg=(days.filter(d=>d.weight>0).at(-1)||{}).weight;
   const sug=p?Math.round(p*.95):0;
-  $('ftpc').innerHTML='<div class="val">'+ftp+' W</div>'+(kg?fr(ftp/kg,2)+' W/kg':'')+(e.length>1?lines([{v:e,c:ACC}])+'<small>FTP estimée par intervals.icu : '+Math.round(e.at(-1)[1])+' W</small>':'')+(sug?row('95 % de tes 20 min (42 j)',sug+' W'):'')+(sug>ftp*1.01?'<button id="useftp" class="primary">Passer ma FTP à '+sug+' W</button>':'');
+  $('ftpc').innerHTML='<div class="val">'+ftp+' W</div>'+(kg?fr(ftp/kg,2)+' W/kg':'')+(e.length>1?(()=>{
+      // Échelle d'au moins 60 W, pour ne pas exagérer les petites variations
+      const v=e.map(q=>q[1]),mid=(Math.min(...v,ftp)+Math.max(...v,ftp))/2,half=Math.max(30,(Math.max(...v,ftp)-Math.min(...v,ftp))/2+8),lo=Math.floor((mid-half)/10)*10,hi=Math.ceil((mid+half)/10)*10;
+      return '<p style="margin:14px 0 0"><b>Estimation intervals.icu</b></p><div class="ax"><small>'+hi+' W</small><small>'+lo+' W</small>'+lines([{v:[[e[0][0],ftp],[e.at(-1)[0],ftp]],c:'#9aa0b0',dash:1},{v:e,c:ACC}],[],null,[lo,hi])+'</div><div class="row" style="margin-top:0"><small>'+dm(addI(t,e[0][0]))+' : '+Math.round(v[0])+' W</small><small>'+dm(addI(t,e.at(-1)[0]))+' : '+Math.round(v.at(-1))+' W</small></div><small>Pointillés : ta FTP. L\'estimation baisse peu à peu quand tu ne fais pas d\'effort maximal. Ce n\'est pas forcément une perte de forme, et l\'appli ne s\'en sert pas pour tes séances.</small>'})():'')+
+    (sug?(sug<ftp*.95?row('Meilleures 20 min (42 j)',Math.round(p)+' W')+'<small>Sans doute pas un effort maximal : trop bas pour recalculer ta FTP.</small>':row('95 % de tes 20 min (42 j)',sug+' W')):'')+(sug>ftp*1.01?'<button id="useftp" class="primary">Passer ma FTP à '+sug+' W</button>':'');
   if($('useftp'))$('useftp').onclick=()=>{ftp=sug;store.set('ftp',ftp);$('ftp').value=ftp;render()};
   // Zones
   const z=zoneTot(acts);
