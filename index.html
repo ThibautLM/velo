@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Vélo">
 <meta name="theme-color" content="#15171f">
 <link rel="apple-touch-icon" href="icon.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://intervals.icu; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self' https://intervals.icu; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>Vélo</title>
@@ -142,6 +142,7 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 </section>
 <section id="p4">
 <h1>Réglages</h1>
+<div class="card" id="verc"><div class="row" style="margin:0;align-items:center"><span>Version de l'appli</span><b class="val" id="ver"></b></div><small id="verm"></small><button id="verb" class="primary" hidden>Installer la mise à jour</button></div>
 <div class="cols"><div>
 <div class="card">
 <label>Clé API intervals.icu<input id="key" type="password" autocomplete="off"></label>
@@ -162,11 +163,12 @@ nav button{margin:0;flex:0 1 56px;min-height:40px}nav button.on{background:#2a2e
 <label>Restaurer<textarea id="rst" rows="2" placeholder="Colle ta sauvegarde ici"></textarea></label>
 <button id="rstb">Restaurer</button><div id="rstm"></div></div>
 <div class="card"><small>La clé, tes courses et une copie de tes dernières données restent sur cet appareil. La clé n'est envoyée qu'à intervals.icu. Les conseils sont calculés par des règles simples et ne remplacent pas un avis médical.</small>
-<button id="wipe">Tout effacer de cet appareil</button><small>Version 18</small></div>
+<button id="wipe">Tout effacer de cet appareil</button></div>
 </div></div>
 </section>
 <nav><button class="on">Jour</button><button>Calendrier</button><button>Saison</button><button>Stats</button><button>Réglages</button></nav>
 <script>
+const VERSION=19,VDATE='2 janvier 2027';
 /* ---------- Outils ---------- */
 const $=id=>document.getElementById(id);
 // Présent seulement dans l'appli iPhone : la clé vit alors dans le trousseau, pas dans la page
@@ -924,10 +926,20 @@ $('rstb').onclick=()=>{
 };
 
 /* ---------- Réglages ---------- */
+$('ver').textContent=VERSION;$('verb').onclick=()=>location.reload();
+// Compare avec la version en ligne
+async function checkVer(){
+  const base='Publiée le '+VDATE+'. ';$('verm').textContent=base+'Vérification…';
+  try{
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    const m=(await r.text()).match(/const VERSION=(\d+)/),n=m?+m[1]:0;if(!n)throw 0;
+    $('verb').hidden=n<=VERSION;$('verm').textContent=base+(n>VERSION?'La version '+n+' est disponible.':'L\'appli est à jour.');
+  }catch(e){$('verm').textContent=base+'Impossible de vérifier les mises à jour.'}
+}
 $('avail').innerHTML=DAYS.map((d,i)=>'<label>'+d+'<input id="av'+i+'" type="number" inputmode="numeric" min="0" max="480" value="'+(+avail[i]||0)+'"></label>').join('');
 $('save').onclick=()=>{const k=$('key').value.trim();if(k!==key){data=null;curves=null;store.del('cache')}key=k;ftp=clamp(+$('ftp').value||200,80,600);avail=DAYS.map((_,i)=>clamp(Math.round(+$('av'+i).value||0),0,480));store.set('key',key);store.set('ftp',ftp);store.set('avail',JSON.stringify(avail));document.querySelector('nav button').click();load()};
 $('wipe').onclick=()=>{if(!confirm('Effacer la clé, les courses, les réglages et les données de cet appareil ?'))return;['key','ftp','avail','races','ov','sent','cache','plog','res','rpe'].forEach(store.del);location.reload()};
-document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0);if(i===1)showHeat(true)});
+document.querySelectorAll('nav button').forEach((b,i,all)=>b.onclick=()=>{all.forEach((x,j)=>{x.className=i===j?'on':'';$('p'+j).className=i===j?'on':''});scrollTo(0,0);if(i===1)showHeat(true);if(i===4)checkVer()});
 $('key').value=key;$('ftp').value=ftp;load();
 </script>
 </body>
